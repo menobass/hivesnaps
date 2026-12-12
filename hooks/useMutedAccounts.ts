@@ -39,8 +39,9 @@ export function useMutedAccounts(username: string | null | undefined): UseMutedA
   // stale or incomplete one: look again when it does. Timers can run late
   // while the app is in the background, hence the check on return.
   useEffect(() => {
-    if (expiresAt === null || expiresAt <= Date.now()) return;
-    const timer = setTimeout(recheck, expiresAt - Date.now() + 1);
+    if (expiresAt === null) return;
+    // It may have expired since this rendered: then look again right away.
+    const timer = setTimeout(recheck, Math.max(0, expiresAt - Date.now()) + 1);
     const subscription = AppState.addEventListener('change', next => {
       if (next === 'active' && Date.now() > expiresAt) recheck();
     });

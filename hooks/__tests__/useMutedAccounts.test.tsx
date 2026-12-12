@@ -106,6 +106,18 @@ describe('on a screen nobody touches', () => {
     expect(list).toEqual(['bob', 'carol']);
   });
 
+  it('reloads a list that was expiring just as the screen opened', async () => {
+    await mount();
+    await wait(5 * 60 * 1000);
+    // A new screen replaces the old one at the very millisecond of expiry.
+    await act(async () => {
+      renderer.update(<AppProvider><Probe key='next' username='me' /></AppProvider>);
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    await wait(10);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
   it('stops once the screen is gone', async () => {
     await mount();
     await act(async () => renderer.unmount());
