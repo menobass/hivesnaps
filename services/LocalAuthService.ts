@@ -57,6 +57,16 @@ const CANCEL_ERRORS: ReadonlySet<string> = new Set([
 // ─── Service Implementation ─────────────────────────────────────────────────────
 
 class LocalAuthServiceImpl {
+    private openPrompts = 0;
+
+    /**
+     * Whether a prompt is open. The prompt itself makes iOS report the app
+     * inactive, and Android's passcode screen sends it to the background.
+     */
+    get isPrompting(): boolean {
+        return this.openPrompts > 0;
+    }
+
     /**
      * Prompt the user for biometric or device-passcode authentication.
      *
@@ -68,10 +78,13 @@ class LocalAuthServiceImpl {
     async authenticate(
         promptMessage = 'Confirm your identity'
     ): Promise<void> {
+        this.openPrompts += 1;
         const result = await LocalAuthentication.authenticateAsync({
             promptMessage,
             disableDeviceFallback: false,
             cancelLabel: 'Cancel',
+        }).finally(() => {
+            this.openPrompts -= 1;
         });
 
         if (result.success) {

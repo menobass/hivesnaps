@@ -474,6 +474,16 @@ export const createProfileScreenStyles = (isDark: boolean) => {
     },
     whatsNewSettingText: { flex: 1, fontSize: 13, color: extendedColors.textSecondary },
     whatsNewVersion: { fontSize: 13, color: extendedColors.textSecondary },
+    appLockRow: {
+      width: '100%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingVertical: 8,
+    },
+    appLockText: { flex: 1 },
+    appLockTitle: { fontSize: 15, fontWeight: '600', color: extendedColors.text },
+    appLockHint: { fontSize: 13, marginTop: 2, color: extendedColors.textSecondary },
     logoutSection: {
       width: '100%',
       marginTop: 20,
