@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
 import { loadAppLock, setAppLock } from '../../../services/appLock';
 import { AuthCancelledError, localAuthService } from '../../../services/LocalAuthService';
 import type { createProfileScreenStyles } from '../../../styles/ProfileScreenStyles';
@@ -13,18 +14,24 @@ interface AppLockSettingProps {
 /** The "App lock" switch. Changing it asks for Face ID, fingerprint or passcode. */
 export function AppLockSetting({ colors, styles }: AppLockSettingProps): React.ReactElement {
   const [on, setOn] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    loadAppLock()
-      .then(saved => {
-        if (!cancelled) setOn(saved);
-      })
-      .catch(err => console.warn('[AppLockSetting] Could not read the setting:', err));
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async (): Promise<void> => {
+    try {
+      setOn(await loadAppLock());
+      setFailed(false);
+    } catch (err) {
+      console.warn('[AppLockSetting] Could not read the setting:', err);
+      setFailed(true);
+    }
   }, []);
+
+  // On every focus: it may have been changed on another copy of this screen.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
 
   const change = async (next: boolean): Promise<void> => {
     try {
@@ -46,13 +53,19 @@ export function AppLockSetting({ colors, styles }: AppLockSettingProps): React.R
       <FontAwesome name="lock" size={18} color={colors.text} />
       <View style={styles.appLockText}>
         <Text style={styles.appLockTitle}>App lock</Text>
-        <Text style={styles.appLockHint}>
-          Ask for Face ID, fingerprint or your phone’s passcode when you open the app, or come back after a minute
-        </Text>
+        {failed ? (
+          <Text style={styles.appLockHint} onPress={() => void load()} accessibilityRole="button">
+            Couldn’t read this setting. Tap to try again.
+          </Text>
+        ) : (
+          <Text style={styles.appLockHint}>
+            Ask for Face ID, fingerprint or your phone’s passcode when you open the app, or come back after a minute
+          </Text>
+        )}
       </View>
       <Switch
         value={on ?? false}
-        disabled={on === null}
+        disabled={on === null || failed}
         onValueChange={next => void change(next)}
         accessibilityLabel="App lock"
         trackColor={{ true: colors.button, false: colors.border }}
