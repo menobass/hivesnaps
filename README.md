@@ -1,219 +1,166 @@
 # HiveSnaps 📸
 
-HiveSnaps is a cutting-edge React Native mobile app built with Expo and TypeScript that brings the power of the Hive blockchain to short-form social media content. Think Twitter meets Instagram, but decentralized and powered by Web3.
+HiveSnaps (Snapie) is the mobile app for short-form posts on the [Hive](https://hive.io) blockchain. Post quick "snaps", write full blog posts, watch Shorts, join live audio rooms and manage your Hive wallet, all from one app. Your posts live on-chain and earn rewards when people vote on them.
+
+Built with React Native, Expo and TypeScript for iOS and Android.
 
 ![Version](https://img.shields.io/badge/version-1.4.0-blue.svg)
-![Expo](https://img.shields.io/badge/Expo-~53.0.12-black.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-~5.8.3-blue.svg)
+![Expo](https://img.shields.io/badge/Expo-54-black.svg)
+![React Native](https://img.shields.io/badge/React%20Native-0.81-61dafb.svg)
 ![Hive](https://img.shields.io/badge/Blockchain-Hive-red.svg)
-
-## ✨ Features
-
-### 🔐 Blockchain Integration
-
-- **Hive Blockchain Authentication** - Secure login with Hive posting keys
-- **Decentralized Content** - All posts stored on-chain via @peak.snaps
-- **Voting & Rewards** - Upvote posts with customizable weight (1-100%)
-- **Real-time Reward Calculation** - See vote values in USD before voting
-- **Voting Power Display** - Track your voting power with helpful tooltips
-
-### 📱 Social Features
-
-- **Multiple Feed Views** - Following, Newest, Trending, and My Snaps
-- **Rich Text Support** - Markdown rendering with hashtag detection
-- **User Profiles** - View any user's profile with post history
-- **Threaded Conversations** - Full reply system with nested discussions
-- **Mentions & Hashtags** - @username mentions and #hashtag discovery
-- **Smart Caching** - 5-minute intelligent feed caching for performance
-
-### 🎨 Rich Media Support
-
-- **Image Uploads** - Camera capture or gallery selection with Hive blockchain hosting
-- **GIF Integration** - Powered by Giphy API with search functionality
-- **Video Embedding** - YouTube, 3Speak, and IPFS video support
-- **Instagram Embeds** - Native Instagram post rendering in feed
-- **Twitter/X Embeds** - Native tweet rendering in posts
-- **Image Galleries** - Full-screen image viewing with zoom
-
-### 📝 Content Creation
-
-- **Smart Composer** - Rich text editor with live previews
-- **Media Attachments** - Images, GIFs, and video embeds
-- **Edit Functionality** - Edit your posts and replies after publishing
-- **Three-Dots Menu** - Quick actions including "Go to Profile" and content reporting
-- **Optimistic Updates** - Instant UI updates for better UX
-- **Draft Support** - Auto-save functionality (coming soon)
-
-### 🔔 User Experience
-
-- **Notifications System** - Track mentions, votes, and replies
-- **Content Moderation** - Community-driven reporting and moderation system
-- **Terms of Service** - Required acceptance for App Store compliance
-- **Dark/Light Theme** - Automatic theme switching
-- **Pull-to-Refresh** - Intuitive feed updates
-- **Infinite Scroll** - Smooth content loading
-- **Offline Support** - Cached content available offline
-- **Haptic Feedback** - Native mobile interactions
-
-### 🎯 Discovery Features
-
-- **Hashtag Explorer** - Discover content by topics
-- **User Search** - Find and follow interesting accounts
-- **Trending Algorithm** - Content ranked by blockchain rewards
-- **External Link Handling** - Smart preview and opening
-
-## 🛠 Technical Stack
-
-### Frontend
-
-- **React Native** (0.79.4) with Expo (53.0.12)
-- **TypeScript** for type safety
-- **Expo Router** for navigation
-- **React Native Reanimated** for smooth animations
-- **Expo AV** for video playback
-
-### Blockchain
-
-- **@hiveio/dhive** for Hive blockchain integration
-- **Expo Secure Store** for private key management
-- **Real-time API** connections to multiple Hive nodes
-
-### Media & Storage
-
-- **Hive Images** for zero-cost blockchain image hosting (images.hive.blog)
-- **Giphy API** for GIF search and integration
-- **Expo Image Picker** for camera/gallery access
-- **AsyncStorage** for local data persistence
-
-### UI/UX
-
-- **Safe Area Context** for notch/status bar handling
-- **React Native Webview** for embedded content
-- **React Native Markdown** for rich text rendering
-- **Custom Icon System** with FontAwesome
+![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 ## 📲 Download
 
-**HiveSnaps is now available on the App Store!**
-
 [![Download on the App Store](https://img.shields.io/badge/App%20Store-Download-blue?logo=app-store&logoColor=white)](https://apps.apple.com/us/app/hive-snaps/id6748106413)
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Download-green?logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.menobass.hivesnaps)
 
-- **iOS**: [Download from App Store](https://apps.apple.com/us/app/hive-snaps/id6748106413)
-- **Android**: [Download from PlayStore](https://play.google.com/store/apps/details?id=com.menobass.hivesnaps)
+## ✨ Features
 
-## 🚀 Getting Started
+### Post and read
 
-1. **Clone the repository:**
+- **Snaps**: short posts with images, GIFs, video, audio and embeds, published under @peak.snaps
+- **Blog posts**: a full composer with title, body, media and custom reward beneficiaries
+- **Feeds**: Following, Newest, Trending, Patrons and your own snaps, with an "N new snaps" banner
+- **Shorts**: a vertical, swipe-up video feed from the 3Speak / Hive video pool
+- **Threads**: nested replies, plus Snap-Cast live mode for busy threads
+- **Communities**: browse, join and leave Hive communities
+- **Reblogs**, @mention autocomplete, hashtags, spoilers and markdown
+- **Translation** of posts into your language
+- **Dictation**: speak and have it typed in the composer
+
+### Media
+
+- Photo upload from camera or gallery (HEIC converted automatically), hosted on images.hive.blog with a 3Speak fallback
+- Video upload to 3Speak (resumable), plus YouTube, 3Speak, IPFS, Instagram and X/Twitter embeds
+- Audio recording and inline playback of 3Speak audio and playlists
+- GIF search powered by Giphy
+- Full-screen image viewer with zoom
+
+### Votes, rewards and wallet
+
+- Vote with a custom weight and see the value before you vote; tap the count to see who voted
+- Pending rewards banner, and what paid-out posts actually earned
+- Wallet: send HIVE / HBD, pay or request with QR codes, swap HIVE ⇄ HBD, convert HBD → HIVE, HBD savings, HP delegation and reward claims
+- Active key stored separately and only asked for when needed
+
+### Social and live
+
+- **Hangouts**: live audio rooms (LiveKit), shared with 3Speak
+- **Snapie Points** and **the Pile**: earn points, buy items and throw them at posts, with a leaderboard
+- Profiles with cover image, badges, content profile and curation score, followers / following lists and full profile editing
+- Notifications with an activity summary (today, week, month)
+- Discovery: hashtags, user search and trending
+
+### Safety and control
+
+- Mute accounts and hashtags, shared blacklists and content filters synced with snapie.io
+- Report posts; moderation through the @snapie account (see [docs/moderation.md](docs/moderation.md))
+- **Multiple accounts** on one device, switch without logging out
+- **App lock** with Face ID, fingerprint or passcode
+- Keys kept in the device's secure storage; automatic logout if your key is changed elsewhere
+- In-app feedback with an optional screenshot, and a "What's new" changelog
+
+## 🛠 Tech stack
+
+| Area | Tools |
+| --- | --- |
+| App | React Native 0.81, Expo 54 (dev client), Expo Router, TypeScript, Reanimated |
+| Hive | [@hiveio/dhive](https://github.com/openhive-network/dhive), [@ecency/render-helper](https://github.com/ecency/render-helper), [@snapie/content-filter](https://www.npmjs.com/package/@snapie/content-filter) |
+| Media | expo-image, react-native-video, expo-av, tus-js-client, 3Speak upload and IPFS |
+| Live audio | LiveKit (`@livekit/react-native`), [@snapie/hangouts-core](https://github.com/Mantequilla-Soft/hangouts) |
+| Storage | Expo Secure Store (keys), AsyncStorage (cache and settings) |
+| Builds | EAS Build (`development`, `preview`, `production` profiles) |
+
+## 🚀 Getting started
+
+You need Node.js, and Xcode (iOS) or Android Studio (Android). The app uses native modules, so it runs in a development build, not Expo Go.
+
+1. **Clone and install**
 
    ```sh
-   git clone https://github.com/menobass/hivesnaps.git
-   cd hivesnaps
-   ```
-
-2. **Install dependencies:**
-
-   ```sh
+   git clone https://github.com/Mantequilla-Soft/snapie-mobile.git
+   cd snapie-mobile
    npm install
    ```
 
-3. **Set up environment variables:**
-   Create a `.env` file with your API keys:
-
-   ```env
-   EXPO_PUBLIC_GIPHY_API_KEY=your_giphy_key
-   EXPO_PUBLIC_3SPEAK_API_KEY=your_3speak_api_key
-   EXPO_PUBLIC_IPFS_UPLOAD_ENDPOINT=https://ipfs.3speak.tv/api/v0/add
-   EXPO_PUBLIC_IPFS_GATEWAY_URL=https://ipfs.3speak.tv/ipfs
-   # EXPO_PUBLIC_IPFS_API_KEY=optional_ipfs_key
-   ```
-
-4. **Start the development server:**
+2. **Set up environment variables**
 
    ```sh
-   npx expo start
+   cp .env.example .env
    ```
 
-5. **Run on device:**
-   - Use Expo Go app for development
-   - Or build development client: `npx expo run:android` / `npx expo run:ios`
+   Then fill in the values. `.env.example` explains each one: 3Speak upload and image keys, IPFS, Giphy, Hangouts / LiveKit, translation, and the `EXPO_PUBLIC_ENABLE_POINTS` flag.
 
-## 📱 Platform Support
+3. **Run it**
 
-- **iOS** - Full feature support with native integrations
-- **Android** - Complete Android experience with edge-to-edge UI
-- **Web** - Progressive Web App capabilities (limited features)
+   ```sh
+   npx expo run:ios      # or: npx expo run:android
+   ```
 
-## 🔧 Development
+   After the first native build, `npm start` starts the dev server for the installed build.
 
-### Avatar Unification
+### Scripts
 
-We standardized avatars to images.hive.blog across the app. See `docs/avatar-unification.md` for details on behavior, affected files, and testing.
+| Command | What it does |
+| --- | --- |
+| `npm start` | Start the Expo dev server |
+| `npm run ios` / `npm run android` | Build and run the native app |
+| `npm test` | Run Jest in watch mode |
+| `npm run format` | Format with Prettier |
 
-### Moderation & Community Guidelines
+### Production builds
 
-HiveSnaps implements a comprehensive content moderation system:
-
-- **Community Reporting** - Users can report inappropriate content through three-dots menu
-- **Blockchain-native Moderation** - Content moderation via @snapie account voting system
-- **Automatic Content Filtering** - Posts with moderation downvotes are hidden from interface
-- **Zero-tolerance Policy** - Strict enforcement against harassment, abuse, and harmful content
-- **Terms of Service** - Required acceptance with App Store compliance for community standards
-
-See `docs/moderation.md` for detailed policy, configuration, and technical implementation.
-
-### Testing
+Store builds use EAS:
 
 ```sh
-npm test
+eas build --profile production --platform ios
+eas build --profile production --platform android
 ```
 
-### Building for Production
+See [docs/IOS_BUILD.md](docs/IOS_BUILD.md) for iOS details.
 
-```sh
-# Android
-npx expo build:android
-
-# iOS
-npx expo build:ios
-```
-
-### Code Structure
+## 📁 Project structure
 
 ```
-app/
-├── components/        # Reusable UI components
-├── utils/            # Helper functions and utilities
-├── hooks/            # Custom React hooks
-├── assets/           # Images, fonts, and static files
-└── screens/          # Main application screens
+app/            Screens (Expo Router), components, app-level config
+components/     Shared UI components
+hooks/          Custom React hooks
+services/       Hive, upload, notification and other API services
+store/          App state
+context/        React context providers
+styles/         Screen stylesheets (<Screen>Styles.ts factories)
+utils/          Parsing, rendering and helpers
+changelog/      "What's new" entries shown in the app
+docs/           Feature docs, policies and guides
+tests/          Jest tests
 ```
 
-## 🎯 Roadmap
+## 📚 Docs
 
-### v1.2.0 (Next Release)
-
-- [ ] Push notifications for mentions and votes
-- [ ] Advanced search functionality
-- [ ] Video uploads
-- [ ] Multiple account support
+- [Moderation](docs/moderation.md)
+- [Multiple accounts](docs/MULTI_ACCOUNT_USAGE.md)
+- [Active keys and security](docs/SECURITY_ACTIVE_KEYS.md)
+- [Avatars](docs/avatar-unification.md)
+- [Privacy policy](docs/privacy-policy.html) · [Child safety standards](docs/child-safety-standards.html)
 
 ## 🤝 Contributing
 
-We welcome contributions! Please read our contributing guidelines and submit pull requests for any improvements.
+Issues and pull requests are welcome. Please open an issue first for larger changes, and reference it in your PR.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
 
-## 🙏 Acknowledgments
+## 🙏 Thanks
 
-- **Hive Blockchain** - For providing the decentralized infrastructure
-- **Peak.d** - For the @peak.snaps container system
-- **Expo Team** - For the amazing development platform
-- **React Native Community** - For the open-source ecosystem
+- **Hive** for the blockchain
+- **PeakD** for the @peak.snaps container
+- **3Speak** for video, audio and live infrastructure
+- **Expo** and the React Native community
 
 ---
 
-**HiveSnaps** - _What's snappening today?_ 🚀
+**HiveSnaps**: _What's snappening today?_
 
-Follow us: [@snapie](https://hive.blog/@snapie) | Join our community on [Discord](https://discord.gg/CgJP7t7nWy) (permanent invite)
+Follow [@snapie](https://hive.blog/@snapie) · Join us on [Discord](https://discord.gg/CgJP7t7nWy)
