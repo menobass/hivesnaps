@@ -95,3 +95,26 @@ it('throws when both ways fail, but not when only one branch does', async () => 
   mockCondenser.mockRejectedValue(new Error('offline'));
   await expect(fetchThread('root', 'p')).rejects.toThrow('offline');
 });
+
+describe('replies with more votes than bridge lists', () => {
+  const votes = (count: number) => Array.from({ length: count }, (_, i) => ({ voter: `v${i}`, rshares: 1 }));
+
+  it('get their exact count, and nobody else needs another request', async () => {
+    mockBridge.mockResolvedValue({
+      'root/p': post('root', ['a/p', 'c/p']),
+      'a/p': post('a', [], { active_votes: votes(1000) }),
+      'c/p': post('c', [], { active_votes: votes(999) }),
+    });
+    mockCondenser.mockResolvedValue({ author: 'a', permlink: 'p', net_votes: 1342 });
+    const thread = await fetchThread('root', 'p');
+    expect(thread.map(r => r.net_votes)).toEqual([1342, 999]);
+    expect(mockCondenser).toHaveBeenCalledTimes(1);
+    expect(mockCondenser).toHaveBeenCalledWith('get_content', ['a', 'p']);
+  });
+
+  it('keep the count from the list if the exact one cannot be loaded', async () => {
+    mockBridge.mockResolvedValue({ 'root/p': post('root', ['a/p']), 'a/p': post('a', [], { active_votes: votes(1000) }) });
+    mockCondenser.mockRejectedValue(new Error('down'));
+    expect((await fetchThread('root', 'p'))[0].net_votes).toBe(1000);
+  });
+});

@@ -14,6 +14,11 @@ const client = getClient();
 
 /** Replies nested deeper than this aren't loaded. */
 const MAX_DEPTH = 10;
+/**
+ * bridge sends at most this many votes per post and no vote count, so a
+ * full list may be missing some.
+ */
+const VOTE_LIST_LIMIT = 1000;
 /** The client tries every node in turn, which can take most of a minute. */
 const DISCUSSION_TIMEOUT_MS = 10_000;
 
@@ -78,8 +83,11 @@ function toThreadReply(raw: RawReply, replies: ThreadReply[]): ThreadReply {
   };
 }
 
-/** Nests `bridge.get_discussion`'s flat map of posts under its root. */
-function nestDiscussion(posts: Record<string, RawReply>, rootKey: string): ThreadReply[] {
+/**
+ * Nests `bridge.get_discussion`'s flat map of posts under its root. Replies
+ * whose vote list may be cut off are added to `uncounted`.
+ */
+function nestDiscussion(posts: Record<string, RawReply>, rootKey: string, uncounted: ThreadReply[]): ThreadReply[] {
   const seen = new Set([rootKey]);
   const repliesOf = (key: string, depth: number): ThreadReply[] => {
     const keys = posts[key]?.replies;
@@ -89,7 +97,11 @@ function nestDiscussion(posts: Record<string, RawReply>, rootKey: string): Threa
       const reply = posts[replyKey];
       if (!reply?.author || seen.has(replyKey)) continue;
       seen.add(replyKey);
-      nested.push(toThreadReply(reply, repliesOf(replyKey, depth + 1)));
+      const threadReply = toThreadReply(reply, repliesOf(replyKey, depth + 1));
+      if (reply.net_votes === undefined && threadReply.active_votes.length >= VOTE_LIST_LIMIT) {
+        uncounted.push(threadReply);
+      }
+      nested.push(threadReply);
     }
     return nested;
   };
@@ -107,10 +119,27 @@ async function fetchDiscussion(author: string, permlink: string): Promise<Thread
     ])) as Record<string, RawReply> | null;
     const rootKey = `${author}/${permlink}`;
     if (!posts?.[rootKey]) throw new Error('Thread not in the response');
-    return nestDiscussion(posts, rootKey);
+    const uncounted: ThreadReply[] = [];
+    const thread = nestDiscussion(posts, rootKey, uncounted);
+    await countVotes(uncounted);
+    return thread;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Gets the exact vote count of replies with more votes than bridge lists. Rare. */
+async function countVotes(replies: ThreadReply[]): Promise<void> {
+  await Promise.all(
+    replies.map(async reply => {
+      try {
+        const full = (await client.database.call('get_content', [reply.author, reply.permlink])) as RawReply | null;
+        if (typeof full?.net_votes === 'number') reply.net_votes = full.net_votes;
+      } catch {
+        // Keep the count from the list: close, if not exact.
+      }
+    })
+  );
 }
 
 async function fetchReplyByReply(author: string, permlink: string, depth = 0): Promise<ThreadReply[]> {
