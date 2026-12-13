@@ -47,6 +47,7 @@ import { useUpvote } from '../../hooks/useUpvote';
 import { useHiveData } from '../../hooks/useHiveData';
 import { localAuthService } from '../../services/LocalAuthService';
 import ContentFiltersEditor from '../components/ContentFiltersEditor';
+import { AppLockSetting } from '../components/profile/AppLockSetting';
 // useEdit removed - now using ComposeScreen for edit
 
 const ProfileScreen = () => {
@@ -594,6 +595,8 @@ const ProfileScreen = () => {
                     </TouchableOpacity>
                   )}
                 </View>
+
+                <AppLockSetting colors={colors} styles={styles} />
 
                 <TouchableOpacity
                   style={styles.whatsNewRow}

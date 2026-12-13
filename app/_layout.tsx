@@ -20,6 +20,7 @@ import { AppProvider } from '../store/context';
 import { useAuth } from '../hooks/useAuth';
 import { onAuthorityMismatch } from '../utils/hiveAuthErrors';
 import TOSWrapper from '../components/TOSWrapper';
+import { AppLockGate } from './components/AppLockGate';
 import { PointsToast } from './components/points/PointsToast';
 import {
   contentFilterStore,
@@ -87,41 +88,43 @@ function RootLayoutNav() {
   }, [navigation, params]);
 
   return (
-    <AppProvider>
-      <ShareProvider>
-        <HivePostPreviewProvider>
-          <ThemeProvider
-            value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-          >
-            <TOSWrapper>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name='screens/LoginScreen' />
-                <Stack.Screen name='screens/FeedScreen' />
-                <Stack.Screen name='screens/NotificationsScreen' />
-                <Stack.Screen name='screens/ConversationScreen' />
-                <Stack.Screen name='screens/HivePostScreen' />
-                <Stack.Screen name='screens/ProfileScreen' />
-                <Stack.Screen name='screens/ComposeScreen' />
-                <Stack.Screen name='screens/DiscoveryScreen' />
-                <Stack.Screen name='screens/AccountSelectionScreen' />
-                <Stack.Screen name='screens/AddActiveKeyScreen' />
-                <Stack.Screen name='screens/MigrationScreen' />
-                <Stack.Screen name='screens/WalletScreen' />
-                <Stack.Screen name='screens/ShortsScreen' />
-                <Stack.Screen name='screens/HangoutsLobbyScreen' />
-                <Stack.Screen name='screens/HangoutsRoomScreen' />
-                <Stack.Screen name='screens/PointsLeaderboardScreen' />
-                <Stack.Screen name='screens/BuyPointsScreen' />
-                <Stack.Screen name='modal' options={{ presentation: 'modal' }} />
-              </Stack>
-              <PointsToast />
-              <StaleKeyWatcher />
-              <ContentFilterSync />
-            </TOSWrapper>
-          </ThemeProvider>
-        </HivePostPreviewProvider>
-      </ShareProvider>
-    </AppProvider>
+    <AppLockGate>
+      <AppProvider>
+        <ShareProvider>
+          <HivePostPreviewProvider>
+            <ThemeProvider
+              value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+            >
+              <TOSWrapper>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name='screens/LoginScreen' />
+                  <Stack.Screen name='screens/FeedScreen' />
+                  <Stack.Screen name='screens/NotificationsScreen' />
+                  <Stack.Screen name='screens/ConversationScreen' />
+                  <Stack.Screen name='screens/HivePostScreen' />
+                  <Stack.Screen name='screens/ProfileScreen' />
+                  <Stack.Screen name='screens/ComposeScreen' />
+                  <Stack.Screen name='screens/DiscoveryScreen' />
+                  <Stack.Screen name='screens/AccountSelectionScreen' />
+                  <Stack.Screen name='screens/AddActiveKeyScreen' />
+                  <Stack.Screen name='screens/MigrationScreen' />
+                  <Stack.Screen name='screens/WalletScreen' />
+                  <Stack.Screen name='screens/ShortsScreen' />
+                  <Stack.Screen name='screens/HangoutsLobbyScreen' />
+                  <Stack.Screen name='screens/HangoutsRoomScreen' />
+                  <Stack.Screen name='screens/PointsLeaderboardScreen' />
+                  <Stack.Screen name='screens/BuyPointsScreen' />
+                  <Stack.Screen name='modal' options={{ presentation: 'modal' }} />
+                </Stack>
+                <PointsToast />
+                <StaleKeyWatcher />
+                <ContentFilterSync />
+              </TOSWrapper>
+            </ThemeProvider>
+          </HivePostPreviewProvider>
+        </ShareProvider>
+      </AppProvider>
+    </AppLockGate>
   );
 }
 
