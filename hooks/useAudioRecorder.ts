@@ -41,6 +41,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
     const [isUploading, setIsUploading] = useState(false);
 
     const recordingRef = useRef<Audio.Recording | null>(null);
+    const stoppingRef = useRef<Promise<void> | null>(null);
     const soundRef = useRef<Audio.Sound | null>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const durationRef = useRef<number>(0);
@@ -121,22 +122,35 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
         }
     };
 
-    const stopRecording = async () => {
-        if (!recordingRef.current || !isRecording) return;
+    const stopRecording = (): Promise<void> => {
+        // A stop already under way (e.g. the 5-minute one): wait for it, so
+        // Cancel doesn't clear things before its recording arrives.
+        if (stoppingRef.current) return stoppingRef.current;
+        // Claim the recording through the ref, not `isRecording`: the timer below
+        // holds the version of this function from before recording started.
+        const recording = recordingRef.current;
+        if (!recording) return Promise.resolve();
+        recordingRef.current = null;
+        stoppingRef.current = finishRecording(recording).finally(() => {
+            stoppingRef.current = null;
+        });
+        return stoppingRef.current;
+    };
+
+    const finishRecording = async (recording: Audio.Recording): Promise<void> => {
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
 
         try {
             const finalDuration = durationRef.current;
             if (__DEV__) console.log('[useAudioRecorder] Stopping recording, duration:', finalDuration);
-            await recordingRef.current.stopAndUnloadAsync();
-            const uri = recordingRef.current.getURI();
+            await recording.stopAndUnloadAsync();
+            const uri = recording.getURI();
 
             if (!uri) {
                 throw new Error('Failed to get recording URI');
-            }
-
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-                timerRef.current = null;
             }
 
             // Read audio file as blob
@@ -144,12 +158,12 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
             setAudioBlob(blob);
             if (__DEV__) console.log('[useAudioRecorder] Blob created, size:', blob.size, 'duration:', finalDuration);
 
-            recordingRef.current = null;
-            setIsRecording(false);
             // Duration state is preserved - don't reset it
         } catch (error) {
             console.error('[useAudioRecorder] Error stopping recording:', error);
             Alert.alert('Error', 'Failed to stop recording');
+        } finally {
+            setIsRecording(false);
         }
     };
 
