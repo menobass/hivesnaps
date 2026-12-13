@@ -33,6 +33,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { shadowUtilities, palette } from '../../constants/Colors';
 import offlineVideo from '../../assets/animation/offline.mp4';
 import { parseVideoError } from '../../utils/videoErrorParser';
+import { useLeftApp } from '../../hooks/useLeftApp';
 
 // --- Env / config -------------------------------------------------------------
 
@@ -178,6 +179,7 @@ const ThreeSpeakEmbed: React.FC<ThreeSpeakEmbedProps> = ({
   });
 
   const [isModalVisible, setIsModalVisible] = React.useState(false);
+  const leftApp = useLeftApp(isModalVisible);
 
   // -- Fetch metadata ----------------------------------------------------------
 
@@ -387,7 +389,10 @@ const ThreeSpeakEmbed: React.FC<ThreeSpeakEmbedProps> = ({
             style={styles.videoPlayer}
             controls
             resizeMode='contain'
-            paused={true}
+            // Plays at once: this view only opens when someone taps play. After
+            // leaving the app it stays paused: Android would otherwise restart
+            // it on return, even if it had been paused with the controls.
+            paused={leftApp}
             onLoad={handleVideoLoad}
             onBuffer={handleVideoBuffer}
             onError={handleVideoError}
