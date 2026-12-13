@@ -41,6 +41,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
     const [isUploading, setIsUploading] = useState(false);
 
     const recordingRef = useRef<Audio.Recording | null>(null);
+    const stoppingRef = useRef<Promise<void> | null>(null);
     const soundRef = useRef<Audio.Sound | null>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const durationRef = useRef<number>(0);
@@ -121,12 +122,22 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
         }
     };
 
-    const stopRecording = async () => {
+    const stopRecording = (): Promise<void> => {
+        // A stop already under way (e.g. the 5-minute one): wait for it, so
+        // Cancel doesn't clear things before its recording arrives.
+        if (stoppingRef.current) return stoppingRef.current;
         // Claim the recording through the ref, not `isRecording`: the timer below
         // holds the version of this function from before recording started.
         const recording = recordingRef.current;
-        if (!recording) return;
+        if (!recording) return Promise.resolve();
         recordingRef.current = null;
+        stoppingRef.current = finishRecording(recording).finally(() => {
+            stoppingRef.current = null;
+        });
+        return stoppingRef.current;
+    };
+
+    const finishRecording = async (recording: Audio.Recording): Promise<void> => {
         if (timerRef.current) {
             clearInterval(timerRef.current);
             timerRef.current = null;

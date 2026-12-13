@@ -83,3 +83,42 @@ it('shows the limit instead of the record button when the day is used up', async
   expect(button('Start Recording')).toBeUndefined();
   expect(JSON.stringify(r.toJSON())).toContain('No more today.');
 });
+
+it('waits for the limit check before offering to record', async () => {
+  let answer = (_: string | null) => {};
+  (checkUploadLimit as jest.Mock).mockReturnValue(new Promise(res => { answer = res; }));
+  await open();
+  expect(button('Start Recording')).toBeUndefined();
+  expect(button('Checking today’s limit…')?.props.disabled).toBe(true);
+  await act(async () => answer(null));
+  expect(button('Checking today’s limit…')).toBeUndefined();
+  expect(button('Start Recording')).toBeTruthy();
+});
+
+it('offers to record if the limit check fails', async () => {
+  (checkUploadLimit as jest.Mock).mockRejectedValue(new Error('offline'));
+  await open();
+  expect(button('Start Recording')).toBeTruthy();
+});
+
+it('leaves no recording behind when closed while the 5-minute stop is finishing', async () => {
+  let readFile = (_: unknown) => {};
+  await open();
+  await press('Start Recording');
+  global.fetch = jest.fn(() => new Promise(res => { readFile = res; })) as unknown as typeof fetch;
+  await seconds(300);
+  expect(mockRecording.stopAndUnloadAsync).toHaveBeenCalledTimes(1);
+
+  const close = r.root.findAll(n => typeof n.props.onPress === 'function' && n.props.style && !n.props.text)[0];
+  let closed = false;
+  const closing = act(async () => { await close.props.onPress(); closed = true; });
+  await act(async () => { await jest.advanceTimersByTimeAsync(0); });
+  expect(onClose).not.toHaveBeenCalled();
+  await act(async () => readFile({ blob: async () => ({ size: 10 }) }));
+  await closing;
+  expect(closed).toBe(true);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(mockRecording.stopAndUnloadAsync).toHaveBeenCalledTimes(1);
+  expect(button('Play')).toBeUndefined();
+  expect(button('Start Recording')).toBeTruthy();
+});

@@ -4,7 +4,7 @@
  * Refactored to use useAudioRecorder hook and AudioButton component
  */
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
     Modal,
     View,
@@ -14,7 +14,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
-import { checkUploadLimit } from '../../services/uploadLimits';
+import { useUploadLimit } from '../../hooks/useUploadLimit';
 import AudioButton from './AudioButton';
 import ProgressBar from './ProgressBar';
 import { audioRecorderModalStyles as styles } from './AudioRecorderModal.styles';
@@ -37,20 +37,9 @@ const AudioRecorderModal: React.FC<AudioRecorderModalProps> = ({
 }) => {
     const colors = useAppColors();
     const recorder = useAudioRecorder();
-    // Set when today's uploads are used up: say so before recording anything.
-    const [limitMessage, setLimitMessage] = useState<string | null>(null);
-
-    useEffect(() => {
-        setLimitMessage(null);
-        if (!isVisible) return;
-        let current = true;
-        void checkUploadLimit(username, 'audio').then(message => {
-            if (current) setLimitMessage(message);
-        });
-        return () => {
-            current = false;
-        };
-    }, [isVisible, username]);
+    // When today's uploads are used up, say so before recording anything.
+    const limit = useUploadLimit(isVisible, username, 'audio');
+    const limitMessage = limit.message;
 
     const handleUse = async () => {
         if (!recorder.audioBlob) return;
@@ -136,7 +125,19 @@ const AudioRecorderModal: React.FC<AudioRecorderModalProps> = ({
                                 </Text>
                             )}
 
-                            {!limitMessage && !recorder.audioBlob && !recorder.isRecording && (
+                            {limit.checking && !recorder.audioBlob && !recorder.isRecording && (
+                                <AudioButton
+                                    onPress={() => {}}
+                                    text="Checking today’s limit…"
+                                    icon="microphone"
+                                    iconSize={28}
+                                    variant="danger"
+                                    disabled
+                                    style={styles.fullWidthButton}
+                                />
+                            )}
+
+                            {!limit.checking && !limitMessage && !recorder.audioBlob && !recorder.isRecording && (
                                 <AudioButton
                                     onPress={recorder.startRecording}
                                     text="Start Recording"
