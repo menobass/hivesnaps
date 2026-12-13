@@ -4,7 +4,8 @@ import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system/legacy';
 import { transcribe, warmWhisperToken, WhisperError } from '../services/whisperService';
 
-export type WhisperState = 'idle' | 'recording' | 'transcribing';
+/** 'starting': asking for the microphone and setting it up. */
+export type WhisperState = 'idle' | 'starting' | 'recording' | 'transcribing';
 
 /** Long dictation is sent in pieces this long, so text shows up as you talk. */
 const SEGMENT_MS = 45_000;
@@ -35,6 +36,8 @@ interface Options {
 export function useWhisper({ username, onText, onError }: Options) {
   const [state, setState] = useState<WhisperState>('idle');
   const alive = useRef(true);
+  /** Cancels uploads still under way when the composer closes. */
+  const closing = useRef(new AbortController());
   /** Set while a session runs; calling it ends the recording. */
   const endRecording = useRef<(() => void) | null>(null);
   const callbacks = useRef({ onText, onError });
@@ -56,6 +59,8 @@ export function useWhisper({ username, onText, onError }: Options) {
       wake();
     };
     endRecording.current = end;
+    // Post and the media buttons wait while the microphone is set up too.
+    if (alive.current) setState('starting');
 
     let failed = false;
     const fail = (message: string) => {
@@ -68,7 +73,7 @@ export function useWhisper({ username, onText, onError }: Options) {
     // Pieces upload in parallel, but their text must land in spoken order.
     let delivered: Promise<void> = Promise.resolve();
     const deliver = (uri: string) => {
-      const job = transcribe(username, uri).finally(() =>
+      const job = transcribe(username, uri, closing.current.signal).finally(() =>
         FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {})
       );
       job.catch(() => {}); // handled below, maybe after an earlier piece
@@ -106,7 +111,14 @@ export function useWhisper({ username, onText, onError }: Options) {
         }
         const length = Date.now() - startedAt;
         if (stopped && alive.current) setState('transcribing');
-        await recording.stopAndUnloadAsync();
+        try {
+          await recording.stopAndUnloadAsync();
+        } catch (e) {
+          // e.g. Android when Stop comes too soon: nothing usable was recorded.
+          const leftover = recording.getURI();
+          if (leftover) await FileSystem.deleteAsync(leftover, { idempotent: true }).catch(() => {});
+          throw e;
+        }
         const uri = recording.getURI();
         if (!uri) continue;
         // Nobody is waiting for the text once the composer is closed.
@@ -134,11 +146,14 @@ export function useWhisper({ username, onText, onError }: Options) {
     return () => subscription.remove();
   }, [stop]);
 
-  // Closing the composer turns the microphone off and drops late text.
+  // Closing the composer turns the microphone off, and nothing more is sent.
   useEffect(() => {
     alive.current = true;
+    closing.current = new AbortController();
+    const controller = closing.current;
     return () => {
       alive.current = false;
+      controller.abort();
       stop();
     };
   }, [stop]);

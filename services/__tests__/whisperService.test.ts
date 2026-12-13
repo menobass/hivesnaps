@@ -1,7 +1,7 @@
 jest.mock('../pointsAuthService', () => ({ getPointsAuthToken: jest.fn(), clearPointsAuthToken: jest.fn() }));
 
 import { clearPointsAuthToken, getPointsAuthToken } from '../pointsAuthService';
-import { resetWhisperToken, transcribe } from '../whisperService';
+import { resetWhisperToken, transcribe, WhisperCancelledError } from '../whisperService';
 
 const mockFetch = jest.fn();
 const realFetch = global.fetch;
@@ -73,4 +73,39 @@ it('explains other failures', async () => {
   await expect(transcribe('alice', 'file:///a.m4a')).rejects.toThrow('Check your connection');
   (getPointsAuthToken as jest.Mock).mockResolvedValue(null);
   await expect(transcribe('alice', 'file:///a.m4a')).rejects.toThrow("Couldn't sign in");
+});
+
+it('reports a reply it cannot read, but takes silence as silence', async () => {
+  mockFetch.mockResolvedValueOnce(token()).mockResolvedValueOnce(reply(200, { text: '' }));
+  expect(await transcribe('alice', 'file:///a.m4a')).toBe('');
+  mockFetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => { throw new SyntaxError('cut off'); } });
+  await expect(transcribe('alice', 'file:///a.m4a')).rejects.toThrow('Dictation failed');
+  mockFetch.mockResolvedValueOnce(reply(200, { result: 'hi' }));
+  await expect(transcribe('alice', 'file:///a.m4a')).rejects.toThrow('Dictation failed');
+});
+
+it('sends nothing more once cancelled, even while waiting to retry', async () => {
+  jest.useFakeTimers();
+  mockFetch.mockResolvedValueOnce(token()).mockResolvedValue(reply(503, null));
+  const controller = new AbortController();
+  const result = expect(transcribe('alice', 'file:///a.m4a', controller.signal)).rejects.toBeInstanceOf(WhisperCancelledError);
+  await jest.advanceTimersByTimeAsync(0);
+  expect(mockFetch).toHaveBeenCalledTimes(2);
+  controller.abort();
+  await jest.advanceTimersByTimeAsync(60_000);
+  await result;
+  expect(mockFetch).toHaveBeenCalledTimes(2);
+  jest.useRealTimers();
+});
+
+it('stops an upload under way when cancelled', async () => {
+  const controller = new AbortController();
+  mockFetch.mockResolvedValueOnce(token()).mockImplementationOnce(
+    (_url: string, init: RequestInit) =>
+      new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))))
+  );
+  const result = transcribe('alice', 'file:///a.m4a', controller.signal);
+  await new Promise(r => setTimeout(r, 0));
+  controller.abort();
+  await expect(result).rejects.toBeInstanceOf(WhisperCancelledError);
 });

@@ -37,6 +37,7 @@ import DictateButton from '../components/DictateButton';
 import { useMentions } from '../../hooks/useMentions';
 import { useWhisper } from '../../hooks/useWhisper';
 import { insertDictation } from '../../utils/insertDictation';
+import { useDeferredCursor } from '../../hooks/useDeferredCursor';
 import { getTheme } from '../../constants/Colors';
 import { styles } from './ComposeScreen.styles';
 
@@ -289,6 +290,7 @@ export default function ComposeScreen() {
   const textBoxUsed = useRef(false);
   // Two pieces can arrive before the next render, so the second builds on this.
   const textBox = useRef({ text: '', cursor: 0 });
+  const dictatedCursor = useDeferredCursor(textInputRef);
   textBox.current = { text: compose.state.text, cursor: compose.state.selectionEnd };
   const handleDictatedText = (spoken: string): void => {
     const { text, cursor } = textBox.current;
@@ -303,7 +305,7 @@ export default function ComposeScreen() {
       textBox.current = { text: result.text, cursor: result.cursor };
       compose.setText(result.text);
       compose.setSelection(result.cursor, result.cursor);
-      setTimeout(() => textInputRef.current?.setSelection(result.cursor, result.cursor), 100);
+      dictatedCursor.place(result.cursor, result.text);
     }
     if (result.leftOut) {
       dictation.stop();
@@ -321,6 +323,7 @@ export default function ComposeScreen() {
 
   const handleSelectionChange = (event: any) => {
     const { start, end } = event.nativeEvent.selection;
+    dictatedCursor.onSelection(start, end);
     compose.setSelection(start, end);
   };
 

@@ -18,6 +18,8 @@ export default function DictateButton({ state, isDark, disabled, onStart, onStop
   const styles = useMemo(() => createDictateButtonStyles(isDark), [isDark]);
   const theme = getTheme(isDark ? 'dark' : 'light');
   const recording = state === 'recording';
+  // Stop works while the microphone is being set up, too.
+  const listening = recording || state === 'starting';
   const writing = state === 'transcribing';
   const [seconds, setSeconds] = useState(0);
 
@@ -33,24 +35,24 @@ export default function DictateButton({ state, isDark, disabled, onStart, onStop
 
   return (
     <Pressable
-      style={[styles.button, recording && styles.recording, disabled && styles.disabled]}
-      onPress={recording ? onStop : onStart}
+      style={[styles.button, listening && styles.recording, disabled && styles.disabled]}
+      onPress={listening ? onStop : onStart}
       disabled={disabled || writing}
       accessibilityRole='button'
-      accessibilityLabel={recording ? 'Stop dictation' : writing ? 'Writing your words' : 'Dictate text'}
+      accessibilityLabel={listening ? 'Stop dictation' : writing ? 'Writing your words' : 'Dictate text'}
       accessibilityState={{ disabled: disabled || writing, busy: writing }}
     >
       {writing ? (
         <ActivityIndicator size='small' color={theme.button} />
       ) : (
         <FontAwesome
-          name={recording ? 'stop' : 'commenting-o'}
+          name={listening ? 'stop' : 'commenting-o'}
           size={16}
-          color={recording ? palette.white : theme.button}
+          color={listening ? palette.white : theme.button}
         />
       )}
-      <Text style={[styles.label, recording && styles.recordingLabel]}>
-        {recording ? `Listening ${elapsed}` : writing ? 'Writing…' : 'Dictate'}
+      <Text style={[styles.label, listening && styles.recordingLabel]}>
+        {recording ? `Listening ${elapsed}` : listening ? 'Starting…' : writing ? 'Writing…' : 'Dictate'}
       </Text>
     </Pressable>
   );

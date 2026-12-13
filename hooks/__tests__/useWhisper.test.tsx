@@ -110,6 +110,42 @@ it('explains a refused microphone, and can be started again', async () => {
   expect(whisper.state).toBe('recording');
 });
 
+it('shows it is starting, and Stop works, while the microphone is set up', async () => {
+  let allow = (_: { granted: boolean }) => {};
+  (Audio.requestPermissionsAsync as jest.Mock).mockReturnValueOnce(new Promise(res => { allow = res; }));
+  await start();
+  expect(whisper.state).toBe('starting');
+  await stop();
+  await run(() => allow({ granted: true }));
+  expect(Audio.Recording.createAsync).not.toHaveBeenCalled();
+  expect(whisper.state).toBe('idle');
+});
+
+it('deletes the recording when stopping it fails', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  mockStopRecording.mockRejectedValueOnce(new Error('E_AUDIO_NODATA'));
+  await start();
+  await stop();
+  expect(FileSystem.deleteAsync).toHaveBeenCalledWith('file:///1.m4a', { idempotent: true });
+  expect(onError).toHaveBeenCalledWith("Couldn't record. Please try again.");
+  expect(whisper.state).toBe('idle');
+});
+
+it('cancels uploads still under way when the composer closes, but not on Stop', async () => {
+  await start();
+  await wait(3000);
+  await stop();
+  expect(mockTranscribe.mock.calls[0][2].aborted).toBe(false);
+  mockTranscribe.mockReturnValueOnce(new Promise(() => {}));
+  await start();
+  await wait(3000);
+  await stop();
+  const signal: AbortSignal = mockTranscribe.mock.calls[1][2];
+  expect(signal.aborted).toBe(false);
+  await act(async () => r.unmount());
+  expect(signal.aborted).toBe(true);
+});
+
 it('turns the microphone off and sends nothing when the composer closes', async () => {
   await start();
   await wait(3000);
