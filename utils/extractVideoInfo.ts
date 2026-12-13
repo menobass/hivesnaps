@@ -27,7 +27,7 @@ export interface VideoInfo {
  * a markdown label or an HTML attribute is the author's choice: it stays a link.
  */
 const SPEAK_SITE_VIDEO_URL =
-  /(?:https?:\/\/(?:www\.)?3speak\.tv\/watch\?v?=|(?<!\]\(|["'])https?:\/\/(?:www\.)?3speak\.tv\/shorts\?v=)([^/\s&]+)\/([a-zA-Z0-9_-]+)/;
+  /(?:https?:\/\/(?:www\.)?3speak\.tv\/watch\?v?=|(?<!\]\(|["'])https?:\/\/(?:www\.)?3speak\.tv\/shorts\?v=)([^/\s&]+)\/([a-zA-Z0-9_-]+)/i;
 
 /**
  * Extract video information from text content
