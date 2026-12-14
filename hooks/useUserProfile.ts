@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getClient } from '../services/HiveClient';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
+import { getAvatarImageUrl } from '../utils/avatarUrl';
 import { useUserProfile as useUserProfileGlobal } from '../store/context';
 
 const client = getClient();
@@ -38,18 +39,15 @@ export const useUserProfile = (username: string | null) => {
         if (accounts && accounts.length > 0) {
           const account = accounts[0];
           // Try avatarService, fallback to Ecency CDN
-          let url = avatarService.getCachedAvatarUrl(account.name);
-          if (!url) {
-            url = `https://images.ecency.com/u/${account.name}/avatar/original`;
-          }
+          const url = immediateAvatarUrl(account.name);
           setAvatarUrl(url);
           avatarService
             .getAvatarUrl(account.name)
             .then(({ url: fetchedUrl }) => {
-              if (!didCancel) setAvatarUrl(fetchedUrl || `https://images.ecency.com/u/${account.name}/avatar/original`);
+              if (!didCancel) setAvatarUrl(fetchedUrl || getAvatarImageUrl(account.name));
             })
             .catch(() => {
-              if (!didCancel) setAvatarUrl(`https://images.ecency.com/u/${account.name}/avatar/original`);
+              if (!didCancel) setAvatarUrl(getAvatarImageUrl(account.name));
             });
           // Check for unclaimed rewards
           const unclaimedHbd = parseFloat(String(account.reward_hbd_balance || '0'));
@@ -58,14 +56,14 @@ export const useUserProfile = (username: string | null) => {
           const hasRewards = unclaimedHbd > 0 || unclaimedHive > 0 || unclaimedVests > 0;
           setHasUnclaimedRewards(hasRewards);
         } else {
-          setAvatarUrl(`https://images.ecency.com/u/${username}/avatar/original`);
+          setAvatarUrl(getAvatarImageUrl(username));
           setHasUnclaimedRewards(false);
           setError('Account not found');
         }
       } catch (err) {
         if (!didCancel) {
           setError('Failed to fetch user profile');
-          setAvatarUrl(`https://images.ecency.com/u/${username}/avatar/original`);
+          setAvatarUrl(getAvatarImageUrl(username));
           setHasUnclaimedRewards(false);
         }
       } finally {
@@ -86,18 +84,15 @@ export const useUserProfile = (username: string | null) => {
       (accounts) => {
         if (accounts && accounts.length > 0) {
           const account = accounts[0];
-          let url = avatarService.getCachedAvatarUrl(account.name);
-          if (!url) {
-            url = `https://images.ecency.com/u/${account.name}/avatar/original`;
-          }
+          const url = immediateAvatarUrl(account.name);
           setAvatarUrl(url);
           avatarService
             .getAvatarUrl(account.name)
             .then(({ url: fetchedUrl }) => {
-              setAvatarUrl(fetchedUrl || `https://images.ecency.com/u/${account.name}/avatar/original`);
+              setAvatarUrl(fetchedUrl || getAvatarImageUrl(account.name));
             })
             .catch(() => {
-              setAvatarUrl(`https://images.ecency.com/u/${account.name}/avatar/original`);
+              setAvatarUrl(getAvatarImageUrl(account.name));
             });
           // Check for unclaimed rewards
           const unclaimedHbd = parseFloat(String(account.reward_hbd_balance || '0'));
@@ -106,7 +101,7 @@ export const useUserProfile = (username: string | null) => {
           const hasRewards = unclaimedHbd > 0 || unclaimedHive > 0 || unclaimedVests > 0;
           setHasUnclaimedRewards(hasRewards);
         } else {
-          setAvatarUrl(`https://images.ecency.com/u/${username}/avatar/original`);
+          setAvatarUrl(getAvatarImageUrl(username));
           setHasUnclaimedRewards(false);
           setError('Account not found');
         }
@@ -114,7 +109,7 @@ export const useUserProfile = (username: string | null) => {
       },
       (err) => {
         setError('Failed to fetch user profile');
-        setAvatarUrl(`https://images.ecency.com/u/${username}/avatar/original`);
+        setAvatarUrl(getAvatarImageUrl(username));
         setHasUnclaimedRewards(false);
         setLoading(false);
       }

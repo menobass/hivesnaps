@@ -12,6 +12,7 @@ import { getTheme } from '../../constants/Colors';
 import type { BlogPost } from '../../hooks/useBlogFeed';
 import { stripImageTags, stripHtmlTags, stripHtmlEntities } from '../../utils/contentProcessing';
 import { removeVideoUrls } from '../../utils/extractVideoInfo';
+import { formatRelativeShort, normalizeToUtcTimestamp } from '../../utils/time';
 
 interface BlogCardProps {
   post: BlogPost;
@@ -37,19 +38,6 @@ function formatPayout(payout: number): string {
   return Number.isFinite(payout) ? `$${payout.toFixed(2)}` : '$0.00';
 }
 
-function formatTimeAgo(created: string): string {
-  if (!created) return '';
-  const diff = Date.now() - new Date(created + 'Z').getTime();
-  if (isNaN(diff) || diff < 0) return '';
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-  if (minutes < 2) return 'Just now';
-  if (minutes < 60) return `${minutes}m`;
-  if (hours < 24) return `${hours}h`;
-  return `${days}d`;
-}
-
 export const BlogCard: React.FC<BlogCardProps> = ({ post, hasUpvoted = false, onPress, onAuthorPress }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -57,7 +45,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, hasUpvoted = false, on
 
   const excerpt = useMemo(() => buildExcerpt(post.body), [post.body]);
   const payout = useMemo(() => formatPayout(post.payout), [post.payout]);
-  const timeAgo = useMemo(() => formatTimeAgo(post.created), [post.created]);
+  const timeAgo = useMemo(
+    () => (post.created ? formatRelativeShort(normalizeToUtcTimestamp(post.created)) : ''),
+    [post.created]
+  );
 
   return (
     <TouchableOpacity

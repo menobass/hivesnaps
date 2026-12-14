@@ -3,7 +3,8 @@ import { sortByPayoutRecursive } from '../utils/sortRepliesByPayout';
 import { getClient } from '../services/HiveClient';
 import { fetchThread, threadAuthors, type ThreadReply } from '../services/threadService';
 import { useOptimisticUpdates } from './useOptimisticUpdates';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
+import { getAvatarImageUrl } from '../utils/avatarUrl';
 import { hasUserVoted } from '../utils/votes';
 import { getPostPayout } from '../utils/payout';
 
@@ -96,8 +97,7 @@ export const useConversationData = (
         return {
           author: reply.author,
           avatarUrl:
-            avatarService.getCachedAvatarUrl(reply.author) ||
-            `https://images.hive.blog/u/${reply.author}/avatar/original`,
+            immediateAvatarUrl(reply.author),
           body: reply.body,
           created: reply.created,
           voteCount: reply.net_votes,
@@ -139,10 +139,10 @@ export const useConversationData = (
         }),
       ]);
 
-      // Avatar: deterministic images.hive.blog with immediate value and background warm
+      // Avatar: the cached or standard URL right away, warmed in the background
       const cachedMain = avatarService.getCachedAvatarUrl(post.author);
       const avatarUrl: string | undefined =
-        cachedMain || `https://images.hive.blog/u/${post.author}/avatar/original`;
+        cachedMain || getAvatarImageUrl(post.author);
       avatarService.getAvatarUrl(post.author).then(({ url }) => {
         if (url && url !== avatarUrl) {
           setState(prev =>

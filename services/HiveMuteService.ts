@@ -9,13 +9,13 @@
 // network moment doesn't silently turn filtering off.
 
 import { getClient } from './HiveClient';
+import { SNAPIE_COMMUNITY } from '../constants/Hive';
 
 // Kept as its own constant rather than importing hooks/useBlogFeed's
 // SNAPIE_COMMUNITY — that file pulls in AvatarService (and transitively
 // AsyncStorage), which this pure data-fetching service has no other reason
 // to depend on. Same string other call sites already hardcode (e.g.
 // useCompose.ts's blog-post tags).
-const SNAPIE_COMMUNITY = 'hive-178315';
 
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 

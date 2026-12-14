@@ -5,6 +5,7 @@
 
 import { getClient } from './HiveClient';
 import { broadcastPostingJson } from './HiveFollowService';
+import { getAvatarImageUrl } from '../utils/avatarUrl';
 
 export const COMMUNITY_PAGE_SIZE = 20;
 
@@ -43,7 +44,7 @@ export function isCommunityName(value: unknown): value is string {
 
 /** A community's avatar, served by the same image proxy as user avatars. */
 export function communityAvatarUrl(name: string): string {
-  return `https://images.hive.blog/u/${name}/avatar/small`;
+  return getAvatarImageUrl(name, 'small');
 }
 
 /** "13.6k members" style counts. */

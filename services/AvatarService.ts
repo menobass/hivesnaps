@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
+import { getAvatarImageUrl, type AvatarSize } from '../utils/avatarUrl';
 
 interface AvatarCacheEntry {
   url: string;
@@ -55,14 +56,8 @@ class AvatarService {
    * Deterministic Ecency images service URL for a username
    * Uses Ecency's reliable image proxy service instead of Hive's inconsistent service
    */
-  static imagesAvatarUrl(username: string): string {
-    const u = (username || '').trim().toLowerCase();
-    const url = `https://images.ecency.com/u/${u}/avatar/original`;
-    // Debug: Log URL construction to catch any /large issues
-    if (typeof __DEV__ !== 'undefined' && __DEV__) {
-      console.log(`[AvatarService] imagesAvatarUrl(${username}) -> ${url}`);
-    }
-    return url;
+  static imagesAvatarUrl(username: string, size: AvatarSize = 'original'): string {
+    return getAvatarImageUrl(username, size);
   }
 
   /**
@@ -320,11 +315,10 @@ class AvatarService {
 // Export singleton instance
 export const avatarService = AvatarService.getInstance();
 
-// Export standalone helper function for generating avatar URLs
-export const getAvatarImageUrl = (username: string): string => {
-  const normalized = (username || '').trim().toLowerCase();
-  if (!normalized) return '';
-  return AvatarService.imagesAvatarUrl(normalized);
-};
+/** The avatar to show right now: the cached one if there is one, else the standard URL. */
+export const immediateAvatarUrl = (username: string): string =>
+  avatarService.getCachedAvatarUrl(username) || getAvatarImageUrl(username);
 
 export type { AvatarLoadResult };
+export { getAvatarImageUrl };
+export type { AvatarSize };

@@ -6,8 +6,10 @@ import type { ActiveVote } from '../services/ModerationService';
 import { activeVoteNet, deriveNetVotes } from '../utils/votes';
 import { getPostPayout } from '../utils/payout';
 import { subscribePostVoted, postVoteKey, POST_VOTED_TTL_MS, type PostVotedEvent } from '../utils/globalEvents';
+import { SNAPIE_COMMUNITY } from '../constants/Hive';
 
-export const SNAPIE_COMMUNITY = 'hive-178315';
+export { SNAPIE_COMMUNITY };
+
 const PAGE_SIZE = 20;
 
 export interface RawBlogPost {

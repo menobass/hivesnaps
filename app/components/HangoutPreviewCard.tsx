@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import type { Room } from '@snapie/hangouts-core';
 import { hangoutsAuthService } from '../../services/HangoutsAuthService';
+import { getAvatarImageUrl } from '../../utils/avatarUrl';
 
 type FetchState =
   | { status: 'loading' }
@@ -82,7 +83,7 @@ export default function HangoutPreviewCard({ roomName, colors }: Props) {
       accessibilityLabel={`Hangout: ${room.title}, hosted by ${room.host}`}
     >
       <ExpoImage
-        source={{ uri: `https://images.hive.blog/u/${room.host}/avatar/sm` }}
+        source={{ uri: getAvatarImageUrl(room.host, 'small') }}
         style={styles.avatar}
         contentFit='cover'
       />

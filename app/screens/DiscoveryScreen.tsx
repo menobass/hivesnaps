@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { avatarService } from '../../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../../services/AvatarService';
 import { hasUserVoted } from '../../utils/votes';
 import { useHashtagSnaps } from '../../hooks/useHashtagSnaps';
 import type { HashtagSnap } from '../../services/hashtagSearchService';
@@ -59,9 +59,6 @@ const twitterColors = {
   },
 };
 
-/** Hive's avatar URL, for when the avatar service has none cached yet. */
-const getAvatarUrl = (username: string): string => `https://images.hive.blog/u/${username}/avatar/original`;
-
 const DiscoveryScreen = () => {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -80,7 +77,7 @@ const DiscoveryScreen = () => {
         .filter(s => !mutedList?.includes(s.author))
         .map(s => ({
           ...s,
-          avatarUrl: avatarService.getCachedAvatarUrl(s.author) || getAvatarUrl(s.author),
+          avatarUrl: immediateAvatarUrl(s.author),
           hasUpvoted: s.hasUpvoted ?? hasUserVoted(s.active_votes, currentUsername),
         })),
     [tagged.snaps, mutedList, currentUsername]

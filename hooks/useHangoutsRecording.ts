@@ -4,6 +4,7 @@ import { getClient } from '../services/HiveClient';
 import { accountStorageService } from '../services/AccountStorageService';
 import { hangoutsAuthService } from '../services/HangoutsAuthService';
 import { postSnapWithBeneficiaries } from '../services/snapPostingService';
+import { SNAPS_CONTAINER, SNAPIE_COMMUNITY } from '../constants/Hive';
 
 interface UseHangoutsRecordingResult {
   isRecording: boolean;
@@ -59,7 +60,7 @@ export function useHangoutsRecording(
         stopResult.filePath,
         stopResult.duration,
         roomTitle,
-        ['hive-178315', 'snaps', 'hangouts'],
+        [SNAPIE_COMMUNITY, 'snaps', 'hangouts'],
       );
 
       // Post the audio snap to Hive with 10% beneficiary to @snapie
@@ -71,7 +72,7 @@ export function useHangoutsRecording(
 
       const hiveClient = getClient();
       const discussions = await hiveClient.database.call('get_discussions_by_blog', [
-        { tag: 'peak.snaps', limit: 1 },
+        { tag: SNAPS_CONTAINER, limit: 1 },
       ]);
       if (!discussions || discussions.length === 0) {
         throw new Error('Could not resolve the snap container for the recording post.');
@@ -85,7 +86,7 @@ export function useHangoutsRecording(
       const permlink = `snap-${Date.now()}`;
       const json_metadata = JSON.stringify({
         app: 'hivesnaps/1.0',
-        tags: ['hive-178315', 'snaps', 'hangouts'],
+        tags: [SNAPIE_COMMUNITY, 'snaps', 'hangouts'],
         audio: {
           platform: '3speak',
           url: uploadResult.playUrl,

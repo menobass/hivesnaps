@@ -3,6 +3,7 @@
  */
 
 import { getClient } from '../services/HiveClient';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 export interface PostInfo {
   author: string;
@@ -94,7 +95,7 @@ export type PostType = 'snap' | 'hive_post';
 function hasStrongSnapIndicators(post: any, metadata?: any): boolean {
   return (
     post.permlink?.startsWith('snap-') ||
-    post.parent_author === 'peak.snaps' ||
+    post.parent_author === SNAPS_CONTAINER ||
     (metadata?.app && metadata.app.includes('hivesnaps'))
   );
 }
@@ -143,10 +144,10 @@ export async function detectPostType(post: PostInfo): Promise<PostType> {
   console.log('[postTypeDetector]   - Parent author:', post.parent_author);
   console.log(
     '[postTypeDetector]   - Equals "peak.snaps":',
-    post.parent_author === 'peak.snaps'
+    post.parent_author === SNAPS_CONTAINER
   );
 
-  if (post.parent_author === 'peak.snaps') {
+  if (post.parent_author === SNAPS_CONTAINER) {
     console.log('[postTypeDetector] ✅ Detected snap by parent_author');
     return 'snap';
   }
@@ -236,7 +237,7 @@ export async function detectPostType(post: PostInfo): Promise<PostType> {
           const hasOtherSnapIndicators =
             (metadata.app && metadata.app.includes('hivesnaps')) ||
             (post.permlink && post.permlink.startsWith('snap-')) ||
-            post.parent_author === 'peak.snaps';
+            post.parent_author === SNAPS_CONTAINER;
 
           console.log(
             '[postTypeDetector]     - Has other snap indicators:',
@@ -252,7 +253,7 @@ export async function detectPostType(post: PostInfo): Promise<PostType> {
           );
           console.log(
             '[postTypeDetector]       - Parent author is peak.snaps:',
-            post.parent_author === 'peak.snaps'
+            post.parent_author === SNAPS_CONTAINER
           );
 
           if (hasOtherSnapIndicators) {

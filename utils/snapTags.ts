@@ -1,7 +1,8 @@
 import { extractHashtags } from './hashtags';
+import { SNAPIE_COMMUNITY } from '../constants/Hive';
 
 /** Every snap from HiveSnaps carries these: the Snapie community, and "snaps". */
-const BASE_TAGS = ['hive-178315', 'snaps'];
+const BASE_TAGS = [SNAPIE_COMMUNITY, 'snaps'];
 /** Hive front ends read at most about 10 tags; more are ignored or refused. */
 const MAX_TAGS = 10;
 

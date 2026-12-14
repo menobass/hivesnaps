@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { getClient } from '../services/HiveClient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 
 const client = getClient();
 
@@ -65,8 +65,7 @@ export const useSearch = (): UseSearchReturn => {
         const usersWithAvatars = accounts.map(account => {
           const name = account.name;
           const immediate =
-            avatarService.getCachedAvatarUrl(name) ||
-            `https://images.hive.blog/u/${name}/avatar/original`;
+            immediateAvatarUrl(name);
           // Warm in background (fire-and-forget)
           avatarService.getAvatarUrl(name).catch(() => {});
           let displayName: string | undefined = undefined;

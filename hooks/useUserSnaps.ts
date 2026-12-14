@@ -1,9 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import { getClient } from '../services/HiveClient';
 import { useOptimisticUpdates } from './useOptimisticUpdates';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 import { hasUserVoted } from '../utils/votes';
 import { getPostPayout } from '../utils/payout';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 // User snap interface for profile bubbles
 export interface UserSnap {
@@ -80,7 +81,7 @@ export const useUserSnaps = (username: string | undefined) => {
         'get_discussions_by_blog',
         [
           {
-            tag: 'peak.snaps',
+            tag: SNAPS_CONTAINER,
             limit: 5, // Increased to get more container posts
           },
         ]
@@ -126,8 +127,7 @@ export const useUserSnaps = (username: string | undefined) => {
       const snapsWithAvatars = limitedSnaps.map(snap => ({
         ...snap,
         avatarUrl:
-          avatarService.getCachedAvatarUrl(snap.author) ||
-          `https://images.hive.blog/u/${snap.author}/avatar/original`,
+          immediateAvatarUrl(snap.author),
       }));
       try {
         snapsWithAvatars.forEach(s =>

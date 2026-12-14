@@ -7,6 +7,7 @@ import { stripImageTags, getAllImageUrls } from '../utils/extractImageInfo';
 import * as ImagePicker from 'expo-image-picker';
 import { convertImageSmart } from '../utils/imageConverter';
 import { editedSnapTags } from '../utils/snapTags';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 const client = getClient();
 
@@ -276,7 +277,7 @@ export const useEdit = (
 
       // A snap's hashtags are also its tags (tag search reads those), so an
       // edit that changes the hashtags changes the tags.
-      if (originalPost.parent_author === 'peak.snaps') {
+      if (originalPost.parent_author === SNAPS_CONTAINER) {
         json_metadata.tags = editedSnapTags(existingMetadata.tags, originalPost.body || '', body);
       }
 

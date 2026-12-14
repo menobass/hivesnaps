@@ -26,6 +26,7 @@ import { useHangoutsRoom, RoomOperationCancelledError } from '../../hooks/useHan
 import { useHangoutsAnnouncement } from '../../hooks/useHangoutsAnnouncement';
 import IconButton from '../components/IconButton';
 import PrimaryButton from '../components/PrimaryButton';
+import { getAvatarImageUrl } from '../../utils/avatarUrl';
 
 export default function HangoutsLobbyScreen() {
   const colorScheme = useColorScheme();
@@ -133,7 +134,7 @@ export default function HangoutsLobbyScreen() {
       accessibilityHint={`${item.numParticipants ?? 0} listening. Audio joining coming soon`}
     >
       <ExpoImage
-        source={{ uri: `https://images.hive.blog/u/${item.host}/avatar/sm` }}
+        source={{ uri: getAvatarImageUrl(item.host, 'small') }}
         style={styles.hostAvatar}
         contentFit='cover'
       />

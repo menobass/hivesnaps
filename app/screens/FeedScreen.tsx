@@ -66,6 +66,7 @@ import { addPromiseIfValid } from '../../utils/promiseUtils';
 import { subscribeGlobalRefresh } from '../../utils/globalEvents';
 import { getTheme } from '../../constants/Colors';
 import { getPostPayout } from '../../utils/payout';
+import { getAvatarImageUrl } from '../../utils/avatarUrl';
 
 
 type FeedTab = {
@@ -1570,7 +1571,7 @@ const FeedScreenRefactored = () => {
                           source={{
                             uri:
                               result.avatarUrl ||
-                              `https://images.hive.blog/u/${result.name}/avatar`,
+                              getAvatarImageUrl(result.name),
                           }}
                           style={styles.searchResultAvatar}
                         />
