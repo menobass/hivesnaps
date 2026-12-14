@@ -19,6 +19,7 @@ import { uploadAudioTo3Speak } from '../services/audioUploadService';
 import { awardPoints } from '../services/pointsService';
 import { isPointsEnabled } from '../utils/pointsConfig';
 import { allocatedWeight, snapieShare, MAX_BENEFICIARY_WEIGHT, type Beneficiary } from '../utils/beneficiaries';
+import { snapTags } from '../utils/snapTags';
 
 const client = getClient();
 
@@ -765,7 +766,8 @@ export function useCompose({
             const allMedia = [...state.images, ...state.gifs];
             const json_metadata = JSON.stringify({
                 app: 'hivesnaps/1.0',
-                tags: ['hive-178315', 'snaps'],
+                // Hashtags go in the tags too, so tag search can find the snap.
+                tags: snapTags(body),
                 image: allMedia,
                 video: video.videoEmbedUrl
                     ? { platform: '3speak', url: video.videoEmbedUrl, uploadUrl: video.uploadUrl }
