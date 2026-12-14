@@ -1,5 +1,10 @@
 import { getClient } from './HiveClient';
 
+/** The part of `bridge.get_profile`'s answer this reads. */
+interface BridgeProfile {
+  reputation?: unknown;
+}
+
 /** The score a brand-new account starts with, shown when none can be loaded. */
 export const DEFAULT_REPUTATION = 25;
 
@@ -11,8 +16,9 @@ export const DEFAULT_REPUTATION = 25;
  */
 export async function fetchReputation(username: string): Promise<number> {
   try {
-    const profile = await getClient().call('bridge', 'get_profile', { account: username });
-    const score = Number(profile?.reputation);
+    const profile: unknown = await getClient().call('bridge', 'get_profile', { account: username });
+    const reputation = profile && typeof profile === 'object' ? (profile as BridgeProfile).reputation : undefined;
+    const score = typeof reputation === 'number' || typeof reputation === 'string' ? Number(reputation) : NaN;
     return Number.isFinite(score) ? Math.round(score) : DEFAULT_REPUTATION;
   } catch (error) {
     if (__DEV__) console.warn('[reputationService] Couldn’t load reputation for', username, error);
