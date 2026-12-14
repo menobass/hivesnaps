@@ -22,6 +22,10 @@ import {
 } from 'react-native';
 import RenderHtml from 'react-native-render-html';
 import { ConversationScreenStyles } from '../../styles/ConversationScreenStyles';
+import HiddenRepliesToggle from '../components/HiddenRepliesToggle';
+import { useHiddenReplies } from '../../hooks/useHiddenReplies';
+import { createHiddenRepliesStyles } from '../../styles/HiddenRepliesStyles';
+import { isMarkedHidden, markHidden } from '../../utils/hideComments';
 import { FontAwesome } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import Modal from 'react-native-modal';
@@ -683,17 +687,24 @@ const ConversationScreenRefactored = () => {
   };
 
   // Replies hidden by a muted author or a content filter (muted tag/app, "Hide game results").
+  // They can be shown on request, marked as hidden.
   const { filter: isFilteredOut } = useContentFilter(contentFilterStore);
+  const isHiddenReply = useCallback(
+    (reply: ReplyData) => !!mutedList?.includes(reply.author) || isFilteredOut(reply),
+    [mutedList, isFilteredOut]
+  );
+  const hiddenReplies = useHiddenReplies(replies, isHiddenReply, `${author}/${permlink}`);
+  const hiddenStyles = useMemo(() => createHiddenRepliesStyles(isDark), [isDark]);
   // Memoize filtered replies to avoid re-filtering on every render
   const filteredReplies = useMemo(() => {
-    const visible = flattenReplies(replies).filter(
-      reply => !(mutedList && mutedList.includes(reply.author)) && !isFilteredOut(reply)
-    );
+    const visible = hiddenReplies.shown
+      ? flattenReplies(markHidden(replies, isHiddenReply))
+      : flattenReplies(replies).filter(reply => !isHiddenReply(reply));
     // Live threads read like a chat: flat, newest on top (normal threads are payout-sorted and nested).
     return live
       ? visible.map(r => ({ ...r, visualLevel: 0 })).sort((a, b) => b.created.localeCompare(a.created))
       : visible;
-  }, [replies, mutedList, live, isFilteredOut]);
+  }, [replies, live, isHiddenReply, hiddenReplies.shown]);
 
   // DEPRECATED: renderReplyTree function - Now using flattened approach instead
   const renderReplyTree = (reply: ReplyData, level = 0) => {
@@ -1465,8 +1476,11 @@ const ConversationScreenRefactored = () => {
             )}
             <View style={ConversationScreenStyles.repliesList}>
               {filteredReplies.map(reply => (
-                <Snap
+                <View
                   key={reply.author + reply.permlink + '-' + reply.visualLevel}
+                  style={isMarkedHidden(reply) ? hiddenStyles.hiddenReply : undefined}
+                >
+                <Snap
                   snap={reply}
                   onUpvotePress={handleUpvotePress}
                   onReplyPress={handleOpenReplyModal}
@@ -1485,7 +1499,16 @@ const ConversationScreenRefactored = () => {
                   compactMode={true}
                   showAuthor={true}
                 />
+                </View>
               ))}
+              {hiddenReplies.count > 0 && (
+                <HiddenRepliesToggle
+                  count={hiddenReplies.count}
+                  shown={hiddenReplies.shown}
+                  onToggle={hiddenReplies.toggle}
+                  styles={hiddenStyles}
+                />
+              )}
             </View>
           </ScrollView>
         )}
