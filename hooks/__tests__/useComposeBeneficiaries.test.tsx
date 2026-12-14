@@ -20,6 +20,8 @@ jest.mock('../../services/AvatarService', () => ({
 }));
 jest.mock('../../utils/imageUploadService', () => ({ uploadImageSmart: jest.fn() }));
 jest.mock('../../services/snapPostingService', () => ({ postSnapWithBeneficiaries: jest.fn() }));
+let mockPayout = 'split';
+jest.mock('../../services/payoutSetting', () => ({ loadPayoutOption: async (): Promise<string> => mockPayout }));
 jest.mock('../../utils/imageConverter', () => ({ convertImageSmart: jest.fn(), convertToJPEG: jest.fn() }));
 jest.mock('../../services/audioUploadService', () => ({ uploadAudioTo3Speak: jest.fn() }));
 jest.mock('../../services/pointsService', () => ({ awardPoints: jest.fn() }));
@@ -67,6 +69,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     mockVideo.videoEmbedUrl = null;
     mockPost.mockResolvedValue('tx');
+    mockPayout = 'split';
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 
@@ -118,4 +121,21 @@ it('publishes with the chosen beneficiaries and the shown @snapie share, then cl
         })
     );
     expect(compose.current().state.beneficiaries).toEqual([]);
+});
+
+it('with Burn on, leaves one of the 8 slots for @null', async (): Promise<void> => {
+    mockPayout = 'burn';
+    const compose = renderCompose();
+    await flush();
+    expect(compose.current().burning).toBe(true);
+    act(() => {
+        compose.current().setTitle('Hello world');
+        compose.current().setText('Body');
+        for (let i = 0; i < 6; i++) compose.current().addBeneficiary({ account: `user${i}x`, weight: 10 });
+    });
+    expect(compose.current().canSubmit).toBe(true); // 6 + @snapie + @null = 8
+
+    // Added before Burn was turned on: 7 + @snapie + @null would be 9.
+    act(() => compose.current().addBeneficiary({ account: 'user6x', weight: 10 }));
+    expect(compose.current().canSubmit).toBe(false);
 });
