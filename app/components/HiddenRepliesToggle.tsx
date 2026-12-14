@@ -40,7 +40,12 @@ export const HiddenReply: React.FC<HiddenReplyProps> = ({ hidden, onHide, styles
     <View>
       <View style={styles.replyBar}>
         <Text style={styles.replyBarText}>Hidden reply</Text>
-        <TouchableOpacity onPress={onHide} accessibilityRole="button" hitSlop={8}>
+        <TouchableOpacity
+          onPress={onHide}
+          accessibilityRole="button"
+          accessibilityLabel="Hide the hidden replies again"
+          hitSlop={8}
+        >
           <Text style={styles.replyBarLink}>Hide</Text>
         </TouchableOpacity>
       </View>

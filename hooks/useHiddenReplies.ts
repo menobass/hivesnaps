@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { countHidden } from '../utils/hideComments';
 
 interface HiddenReplies {
@@ -19,6 +19,9 @@ export function useHiddenReplies<T extends { replies?: T[] }>(
   threadKey: string
 ): HiddenReplies {
   const [shownFor, setShownFor] = useState<string | null>(null);
+  // Forget the choice on another thread, so coming back starts hidden again.
+  // (`shownFor === threadKey` below covers the render before this runs.)
+  useEffect(() => setShownFor(null), [threadKey]);
   const count = useMemo(() => (replies ? countHidden(replies, isHidden) : 0), [replies, isHidden]);
   const shown = count > 0 && shownFor === threadKey;
   const toggle = useCallback(() => setShownFor(key => (key === threadKey ? null : threadKey)), [threadKey]);

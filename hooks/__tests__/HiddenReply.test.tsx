@@ -23,6 +23,7 @@ it('marks a revealed reply, and its Hide link hides them again', () => {
   const onHide = jest.fn();
   const r = render(<HiddenReply hidden onHide={onHide} styles={styles}><Text>spam</Text></HiddenReply>);
   expect(texts(r)).toEqual(['Hidden reply', 'Hide', 'spam']);
+  expect(r.root.findByType(TouchableOpacity).props.accessibilityLabel).toBe('Hide the hidden replies again');
   act(() => r.root.findByType(TouchableOpacity).props.onPress());
   expect(onHide).toHaveBeenCalledTimes(1);
 });

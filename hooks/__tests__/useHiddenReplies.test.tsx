@@ -34,6 +34,9 @@ it('counts hidden replies and shows them on request until the thread changes', a
   await act(() => result.toggle());
   await render(thread, 'b/2');
   expect(result.shown).toBe(false);
+  // Back on the first thread: hidden again until asked.
+  await render(thread, 'a/1');
+  expect(result.shown).toBe(false);
 });
 
 it('is never "shown" when nothing is hidden', async () => {
