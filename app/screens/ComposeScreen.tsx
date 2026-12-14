@@ -559,6 +559,7 @@ export default function ComposeScreen() {
               <BeneficiariesEditor
                 beneficiaries={compose.state.beneficiaries}
                 snapieWeight={compose.snapieWeight}
+                burning={compose.burning}
                 author={compose.state.currentUsername}
                 onAdd={compose.addBeneficiary}
                 onRemove={compose.removeBeneficiary}

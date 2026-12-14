@@ -1,4 +1,4 @@
-import { useReducer, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useReducer, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, ActionSheetIOS } from 'react-native';
 import { accountStorageService } from '../services/AccountStorageService';
 import * as ImagePicker from 'expo-image-picker';
@@ -17,7 +17,14 @@ import { useGifPicker } from './useGifPickerV2';
 import { uploadAudioTo3Speak } from '../services/audioUploadService';
 import { awardPoints } from '../services/pointsService';
 import { isPointsEnabled } from '../utils/pointsConfig';
-import { allocatedWeight, snapieShare, MAX_BENEFICIARY_WEIGHT, type Beneficiary } from '../utils/beneficiaries';
+import {
+    allocatedWeight,
+    maxUserBeneficiaries,
+    snapieShare,
+    MAX_BENEFICIARY_WEIGHT,
+    type Beneficiary,
+} from '../utils/beneficiaries';
+import { loadPayoutOption } from '../services/payoutSetting';
 import { snapTags } from '../utils/snapTags';
 import { SNAPS_CONTAINER, SNAPIE_COMMUNITY } from '../constants/Hive';
 
@@ -572,8 +579,24 @@ export function useCompose({
      * broadcasts exactly this, so the two can't disagree.
      */
     const snapieWeight = snapieShare(!!video.videoEmbedUrl || !!state.audioEmbedUrl);
+
+    // Burn adds @null as a beneficiary at posting time, which takes one of
+    // Hive's 8 slots; the editor and the limit below leave room for it.
+    const [burning, setBurning] = useState(false);
+    useEffect(() => {
+        let live = true;
+        void loadPayoutOption().then(option => {
+            if (live) setBurning(option === 'burn');
+        });
+        return () => {
+            live = false;
+        };
+    }, []);
+
     const beneficiariesOverLimit =
-        mode === 'blog' && allocatedWeight(state.beneficiaries, snapieWeight) > MAX_BENEFICIARY_WEIGHT;
+        mode === 'blog' &&
+        (allocatedWeight(state.beneficiaries, snapieWeight) > MAX_BENEFICIARY_WEIGHT ||
+            state.beneficiaries.length > maxUserBeneficiaries(burning));
 
     // ===== Validation =====
 
@@ -1011,6 +1034,7 @@ export function useCompose({
             addBeneficiary,
             removeBeneficiary,
             snapieWeight,
+            burning,
             submit,
         }),
         [
@@ -1044,6 +1068,7 @@ export function useCompose({
             addBeneficiary,
             removeBeneficiary,
             snapieWeight,
+            burning,
             submit,
         ]
     );

@@ -66,6 +66,13 @@ describe('beneficiaryError', () => {
         expect(beneficiaryError(seven.slice(1), 'alice', 10, ctx)).toBeNull();
         expect(beneficiaryError(seven, 'alice', 10, ctx)).toMatch(/at most 8/);
     });
+
+    it('keeps one more slot for @null when the author burns their rewards', (): void => {
+        const six = Array.from({ length: MAX_BENEFICIARIES - 2 }, (_, i) => ({ account: `user${i}x`, weight: 10 }));
+        expect(beneficiaryError(six, 'alice', 10, ctx)).toBeNull();
+        expect(beneficiaryError(six, 'alice', 10, { ...ctx, burning: true })).toMatch(/@null .*Burn/);
+        expect(beneficiaryError(six.slice(1), 'alice', 10, { ...ctx, burning: true })).toBeNull();
+    });
 });
 
 it('remainingWeight never goes below zero', () => {

@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { PrivateKey } from '@hiveio/dhive';
 import { getClient } from '../services/HiveClient';
 import { accountStorageService } from '../services/AccountStorageService';
+import { postSnapWithBeneficiaries } from '../services/snapPostingService';
 import { uploadImageSmart } from '../utils/imageUploadService';
 import * as ImagePicker from 'expo-image-picker';
 import { convertImageSmart } from '../utils/imageConverter';
@@ -273,15 +274,20 @@ export const useReply = (
       }
 
       // Post to Hive blockchain
-      await client.broadcast.comment(
+      // Through the shared posting helper, so the reply follows the
+      // person's payout setting. Replies give @snapie no share.
+      await postSnapWithBeneficiaries(
+        client,
         {
-          parent_author,
-          parent_permlink,
+          parentAuthor: parent_author,
+          parentPermlink: parent_permlink,
           author,
           permlink,
           title: '',
           body,
-          json_metadata: JSON.stringify(json_metadata),
+          jsonMetadata: JSON.stringify(json_metadata),
+          hasVideo: false,
+          snapieWeight: 0,
         },
         postingKey
       );

@@ -5,6 +5,7 @@ import { hiveAccountExists } from '../../utils/hiveUsername';
 import {
     allocatedWeight,
     formatPercent,
+    maxUserBeneficiaries,
     remainingWeight,
     validateBeneficiary,
     SNAPIE_BENEFICIARY,
@@ -15,6 +16,8 @@ import {
 interface BeneficiariesEditorProps {
     beneficiaries: Beneficiary[];
     snapieWeight: number;
+    /** Post rewards are set to Burn: @null takes one of the slots. */
+    burning?: boolean;
     author: string | null;
     onAdd: (beneficiary: Beneficiary) => void;
     onRemove: (account: string) => void;
@@ -39,6 +42,7 @@ interface BeneficiariesEditorProps {
 export const BeneficiariesEditor: React.FC<BeneficiariesEditorProps> = ({
     beneficiaries,
     snapieWeight,
+    burning = false,
     author,
     onAdd,
     onRemove,
@@ -52,16 +56,18 @@ export const BeneficiariesEditor: React.FC<BeneficiariesEditorProps> = ({
     // Blocks a second tap before `checking` re-renders the button disabled.
     const inFlightRef = useRef(false);
     // Latest list and share, for re-checking after the (async) lookup.
-    const latestRef = useRef({ beneficiaries, snapieWeight });
-    latestRef.current = { beneficiaries, snapieWeight };
+    const latestRef = useRef({ beneficiaries, snapieWeight, burning });
+    latestRef.current = { beneficiaries, snapieWeight, burning };
 
     const allocated = allocatedWeight(beneficiaries, snapieWeight);
     const overAllocated = allocated > MAX_BENEFICIARY_WEIGHT;
     const remaining = remainingWeight(beneficiaries, snapieWeight);
+    // Added before Burn was turned on: @null wouldn't fit any more.
+    const tooManyToBurn = beneficiaries.length > maxUserBeneficiaries(burning);
 
     const add = async (): Promise<void> => {
         if (inFlightRef.current) return;
-        const first = validateBeneficiary(beneficiaries, account, percent, { author, snapieWeight });
+        const first = validateBeneficiary(beneficiaries, account, percent, { author, snapieWeight, burning });
         if (!first.ok) {
             setError(first.error);
             return;
@@ -81,6 +87,7 @@ export const BeneficiariesEditor: React.FC<BeneficiariesEditorProps> = ({
             const again = validateBeneficiary(latest.beneficiaries, account, percent, {
                 author,
                 snapieWeight: latest.snapieWeight,
+                burning: latest.burning,
             });
             if (!again.ok) {
                 setError(again.error);
@@ -145,6 +152,10 @@ export const BeneficiariesEditor: React.FC<BeneficiariesEditorProps> = ({
                     {/* Above the inputs, so it stays visible when the keyboard covers what's below them. */}
                     {error ? (
                         <Text style={[styles.message, { color: colors.error }]}>{error}</Text>
+                    ) : tooManyToBurn ? (
+                        <Text style={[styles.message, { color: colors.error }]}>
+                            Your Post rewards are set to Burn, which needs one of Hive’s 8 beneficiary slots for @null. Remove a beneficiary before publishing.
+                        </Text>
                     ) : overAllocated ? (
                         <Text style={[styles.message, { color: colors.error }]}>
                             Beneficiaries add up to more than 100% (@{SNAPIE_BENEFICIARY}’s share grows to {formatPercent(snapieWeight)} with video or audio). Remove some before publishing.

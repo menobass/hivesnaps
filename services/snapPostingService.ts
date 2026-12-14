@@ -4,7 +4,9 @@
  */
 
 import { Client, PrivateKey, Operation } from '@hiveio/dhive';
-import { buildBeneficiaries, snapieShare, type Beneficiary } from '../utils/beneficiaries';
+import { snapieShare, type Beneficiary } from '../utils/beneficiaries';
+import { commentOptionsFor, type PayoutOption } from '../utils/payoutOptions';
+import { loadPayoutOption } from './payoutSetting';
 
 interface PostSnapOptions {
   parentAuthor: string;
@@ -25,10 +27,13 @@ interface PostSnapOptions {
    * share derived from hasVideo/hasAudio/hasHangout.
    */
   snapieWeight?: number;
+  /** How the author's rewards are paid. Defaults to the person's saved setting. */
+  payout?: PayoutOption;
 }
 
 /**
  * Posts a snap to the Hive blockchain
+ * Pays the author's rewards as their payout setting says (50/50, power up or burn).
  * Adds a beneficiary to @snapie when applicable: 10% for video/audio, 3% for hangout announcements,
  * plus any author-chosen beneficiaries (merged, sorted and checked against Hive's limits)
  *
@@ -64,8 +69,13 @@ export async function postSnapWithBeneficiaries(
   const snapieWeight =
     options.snapieWeight ?? (hasVideo || hasAudio || hasHangout ? snapieShare(!!(hasVideo || hasAudio)) : 0);
 
-  // No beneficiaries at all: just broadcast the comment
-  if (snapieWeight === 0 && extra.length === 0) {
+  // The person's payout choice and the beneficiaries. Throws before
+  // broadcasting if Hive would reject the beneficiaries.
+  const payout = options.payout ?? (await loadPayoutOption());
+  const commentOptions = commentOptionsFor({ author, permlink, payout, beneficiaries: extra, snapieWeight });
+
+  // Hive's defaults already match: just broadcast the comment
+  if (!commentOptions) {
     const result = await client.broadcast.comment(
       {
         parent_author: parentAuthor,
@@ -81,33 +91,9 @@ export async function postSnapWithBeneficiaries(
     return result.id || 'unknown';
   }
 
-  // @snapie's share plus the author's own picks. Throws before
-  // broadcasting if Hive would reject the list.
-  const beneficiaries = buildBeneficiaries(extra, snapieWeight);
-
-  const commentOptionsOp: Operation = [
-    'comment_options',
-    {
-      author: author,
-      permlink: permlink,
-      max_accepted_payout: '1000000.000 HBD',
-      percent_hbd: 10000,
-      allow_votes: true,
-      allow_curation_rewards: true,
-      extensions: [
-        [
-          0,
-          {
-            beneficiaries,
-          },
-        ],
-      ],
-    },
-  ];
-
   // Broadcast both operations together in a single transaction
   const result = await client.broadcast.sendOperations(
-    [commentOp, commentOptionsOp] as Operation[],
+    [commentOp, ['comment_options', commentOptions]] as Operation[],
     postingKey
   );
 

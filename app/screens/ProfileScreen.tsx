@@ -48,6 +48,7 @@ import { useHiveData } from '../../hooks/useHiveData';
 import { localAuthService } from '../../services/LocalAuthService';
 import ContentFiltersEditor from '../components/ContentFiltersEditor';
 import { AppLockSetting } from '../components/profile/AppLockSetting';
+import { PayoutSetting } from '../components/profile/PayoutSetting';
 // useEdit removed - now using ComposeScreen for edit
 
 const ProfileScreen = () => {
@@ -597,6 +598,7 @@ const ProfileScreen = () => {
                 </View>
 
                 <AppLockSetting colors={colors} styles={styles} />
+                <PayoutSetting colors={colors} styles={styles} />
 
                 <TouchableOpacity
                   style={styles.whatsNewRow}
