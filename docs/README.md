@@ -4,8 +4,8 @@ This directory contains the static HTML pages required for app store compliance 
 
 ## GitHub Pages Setup
 
-The website is served from the `/docs` folder and accessible at:
-https://menobass.github.io/hivesnaps
+GitHub Pages publishes the repo root of `main`, so these pages are under `/docs/`:
+https://mantequilla-soft.github.io/snapie-mobile/docs/
 
 ## Pages
 
@@ -64,9 +64,9 @@ New `config/safety.ts` file provides:
 ## URLs
 
 When deployed, these pages should be accessible at:
-- Main page: `https://menobass.github.io/hivesnaps/`
-- Privacy Policy: `https://menobass.github.io/hivesnaps/privacy-policy.html`
-- Child Safety Standards: `https://menobass.github.io/hivesnaps/child-safety-standards.html`
+- Main page: `https://mantequilla-soft.github.io/snapie-mobile/docs/`
+- Privacy Policy: `https://mantequilla-soft.github.io/snapie-mobile/docs/privacy-policy.html`
+- Child Safety Standards: `https://mantequilla-soft.github.io/snapie-mobile/docs/child-safety-standards.html`
 
 ## Local Development
 
@@ -93,4 +93,4 @@ Remember to:
 
 For questions about these pages or policies:
 - Contact: snapieapp@proton.me
-- GitHub: https://github.com/menobass/hivesnaps
+- GitHub: https://github.com/Mantequilla-Soft/snapie-mobile

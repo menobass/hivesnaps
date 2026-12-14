@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.4.1",
+      "date": "2026-12-14",
+      "title": "Fixes",
+      "items": [
+        { "type": "fix", "text": "The Child Safety Standards link in the Terms of Service opens the page again." }
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-11-25",
       "title": "Communities, app lock, content filters and more",
