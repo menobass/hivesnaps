@@ -6,7 +6,9 @@
 import { getClient } from '../services/HiveClient';
 import { detectPostType, type PostInfo } from './postTypeDetector';
 import { avatarService, type AvatarLoadResult } from '../services/AvatarService';
+import { getAvatarImageUrl } from '../utils/avatarUrl';
 import { getPostPayout } from './payout';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 // Constants for validation
 const MIN_USERNAME_LENGTH = 3;
@@ -347,7 +349,7 @@ async function fetchAuthorAvatar(author: string): Promise<string> {
     return url;
   } catch (error) {
     console.warn('[extractHivePostInfo] AvatarService failed, falling back to Ecency images URL:', { author, error });
-    const fallback = `https://images.ecency.com/u/${author}/avatar/original`;
+    const fallback = getAvatarImageUrl(author);
     try { console.log(`[Avatar][Extract] ${author} -> ${fallback} (fallback)`); } catch { }
     return fallback;
   }
@@ -670,7 +672,7 @@ export async function getHivePostPreviewNavigationInfo(url: string): Promise<{
           }
 
           // Check for snap parent
-          if (post.parent_author === 'peak.snaps') {
+          if (post.parent_author === SNAPS_CONTAINER) {
             snapIndicators.push('snap_parent');
           }
 

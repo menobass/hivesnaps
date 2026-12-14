@@ -40,6 +40,8 @@ import { insertDictation } from '../../utils/insertDictation';
 import { useDeferredCursor } from '../../hooks/useDeferredCursor';
 import { getTheme } from '../../constants/Colors';
 import { styles } from './ComposeScreen.styles';
+import { getAvatarImageUrl } from '../../utils/avatarUrl';
+import { SNAPS_CONTAINER } from '../../constants/Hive';
 
 export default function ComposeScreen() {
   const colorScheme = useColorScheme() || 'light';
@@ -401,7 +403,7 @@ export default function ComposeScreen() {
                     ? 'New Blog Post'
                     : 'New Snap'}
             </Text>
-            {mode === 'reply' && parentAuthor && parentAuthor !== 'peak.snaps' && (
+            {mode === 'reply' && parentAuthor && parentAuthor !== SNAPS_CONTAINER && (
               <Text style={[styles.headerSubtitle, { color: colors.info }]}>
                 @{parentAuthor}
               </Text>
@@ -439,7 +441,7 @@ export default function ComposeScreen() {
             {compose.state.avatarUrl ? (
               <ExpoImage
                 source={{ uri: avatarError
-                  ? `https://images.hive.blog/u/${compose.state.currentUsername}/avatar/original`
+                  ? getAvatarImageUrl(compose.state.currentUsername)
                   : compose.state.avatarUrl
                 }}
                 style={styles.avatar}

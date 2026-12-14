@@ -4,11 +4,10 @@ import { accountStorageService } from '../services/AccountStorageService';
 import * as ImagePicker from 'expo-image-picker';
 import { PrivateKey } from '@hiveio/dhive';
 import { getClient } from '../services/HiveClient';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 import { uploadImageSmart } from '../utils/imageUploadService';
 import { postSnapWithBeneficiaries } from '../services/snapPostingService';
 import { generatePostPermlink, parseHiveTags } from '../utils/blogPostUtils';
-import { SNAPIE_COMMUNITY } from './useBlogFeed';
 import { convertImageSmart, convertToJPEG } from '../utils/imageConverter';
 import { stripImageTags, getAllImageUrls } from '../utils/extractImageInfo';
 import { useVideoUpload } from './useVideoUpload';
@@ -20,6 +19,7 @@ import { awardPoints } from '../services/pointsService';
 import { isPointsEnabled } from '../utils/pointsConfig';
 import { allocatedWeight, snapieShare, MAX_BENEFICIARY_WEIGHT, type Beneficiary } from '../utils/beneficiaries';
 import { snapTags } from '../utils/snapTags';
+import { SNAPS_CONTAINER, SNAPIE_COMMUNITY } from '../constants/Hive';
 
 const client = getClient();
 
@@ -250,8 +250,7 @@ export function useCompose({
                 let avatarUrl: string | null = null;
                 if (storedUsername) {
                     const immediate =
-                        avatarService.getCachedAvatarUrl(storedUsername) ||
-                        `https://images.hive.blog/u/${storedUsername}/avatar/original`;
+                        immediateAvatarUrl(storedUsername);
                     avatarUrl = immediate;
 
                     avatarService
@@ -754,7 +753,7 @@ export function useCompose({
 
             // Get latest @peak.snaps post (container)
             const discussions = await client.database.call('get_discussions_by_blog', [
-                { tag: 'peak.snaps', limit: 1 },
+                { tag: SNAPS_CONTAINER, limit: 1 },
             ]);
             if (!discussions || discussions.length === 0) {
                 throw new Error('No container post found.');

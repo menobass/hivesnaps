@@ -32,6 +32,7 @@ import AudienceSection from '../components/hangouts/AudienceSection';
 import RoomControls from '../components/hangouts/RoomControls';
 import ChatPanel from '../components/hangouts/ChatPanel';
 import HostControlsPanel from '../components/hangouts/HostControlsPanel';
+import { getAvatarImageUrl } from '../../utils/avatarUrl';
 
 // ─── Inner screen rendered inside <LiveKitRoom> provider ───────────────────
 
@@ -337,7 +338,7 @@ function RoomScreenInner({
         />
         <View style={styles.headerCenter}>
           <ExpoImage
-            source={{ uri: `https://images.hive.blog/u/${roomHost}/avatar/sm` }}
+            source={{ uri: getAvatarImageUrl(roomHost, 'small') }}
             style={styles.headerAvatar}
             contentFit='cover'
           />

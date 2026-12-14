@@ -10,6 +10,7 @@ import { useOptimisticUpdates } from './useOptimisticUpdates';
 import { emitPostVoted } from '../utils/globalEvents';
 import { awardPoints } from '../services/pointsService';
 import { isPointsEnabled } from '../utils/pointsConfig';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 const client = getClient();
 
@@ -265,7 +266,7 @@ export const useUpvote = (
         const isReply =
           (upvoteTarget.snap.parent_author &&
             upvoteTarget.snap.parent_author !== '' &&
-            upvoteTarget.snap.parent_author !== 'peak.snaps') ||
+            upvoteTarget.snap.parent_author !== SNAPS_CONTAINER) ||
           upvoteTarget.permlink.startsWith('re-');
         console.log(
           '[useUpvote] Is reply:',

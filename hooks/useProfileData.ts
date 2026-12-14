@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getClient } from '../services/HiveClient';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 import { useUserProfile } from '../store/context';
 import { vestsToHp } from '../utils/hiveCalculations';
 import { currentProfile, readProfileFields } from '../utils/profileMetadata';
@@ -230,8 +230,7 @@ export const useProfileData = (username: string | undefined) => {
 
       // Set profile with account object counts first (non-blocking)
       // Avatar: use unified AvatarService (Ecency images service) for immediate first paint
-      const imagesUrl = `https://images.ecency.com/u/${account.name}/avatar/original`;
-      const cachedAvatar = avatarService.getCachedAvatarUrl(account.name) || imagesUrl;
+      const cachedAvatar = immediateAvatarUrl(account.name);
       const profileData = {
         username: account.name,
         // Only use Ecency/cachedAvatar if no globalProfile.profile_image

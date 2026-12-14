@@ -75,6 +75,9 @@ import { useHiveData } from '../../hooks/useHiveData';
 import { useMutedAccounts } from '../../hooks/useMutedAccounts';
 import { useContentFilter } from '@snapie/content-filter/react';
 import { contentFilterStore } from '../../services/contentFilter';
+import { containsHtml } from '../../utils/contentProcessing';
+import { HASHTAG_PATTERN } from '../../utils/hashtags';
+import { SNAPS_CONTAINER } from '../../constants/Hive';
 
 
 const ConversationScreenRefactored = () => {
@@ -218,7 +221,7 @@ const ConversationScreenRefactored = () => {
     return (
       !snap?.parent_author ||
       snap.parent_author === '' ||
-      snap.parent_author === 'peak.snaps'
+      snap.parent_author === SNAPS_CONTAINER
     );
   };
 
@@ -493,9 +496,7 @@ const ConversationScreenRefactored = () => {
 
   const linkifyHashtags = (text: string): string => {
     return text.replace(
-      // Support hyphens within hashtags: #react-native, #covid-19, etc.
-      // Pattern: #word(s) optionally followed by -word(s) (prevents starting/ending with -)
-      /(^|[^\w/#])#([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/gi,
+      new RegExp(HASHTAG_PATTERN),
       (match, pre, hashtag, offset, string) => {
         const beforeMatch = string.substring(0, offset);
         const afterMatch = string.substring(offset + match.length);
@@ -515,10 +516,6 @@ const ConversationScreenRefactored = () => {
         return `${pre}[**#${normalizedHashtag}**](hashtag://${normalizedHashtag})`;
       }
     );
-  };
-
-  const containsHtml = (str: string): boolean => {
-    return /<([a-z][\s\S]*?)>/i.test(str);
   };
 
   // Extract and render Twitter/X posts

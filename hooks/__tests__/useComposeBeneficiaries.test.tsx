@@ -16,10 +16,10 @@ jest.mock('expo-image-picker', () => ({}));
 jest.mock('../../services/HiveClient', () => ({ getClient: jest.fn(() => ({})) }));
 jest.mock('../../services/AvatarService', () => ({
     avatarService: { getCachedAvatarUrl: () => null, getAvatarUrl: () => Promise.resolve({ url: null }) },
+    immediateAvatarUrl: (u: string): string => `avatar:${u}`,
 }));
 jest.mock('../../utils/imageUploadService', () => ({ uploadImageSmart: jest.fn() }));
 jest.mock('../../services/snapPostingService', () => ({ postSnapWithBeneficiaries: jest.fn() }));
-jest.mock('../useBlogFeed', () => ({ SNAPIE_COMMUNITY: 'hive-178315' }));
 jest.mock('../../utils/imageConverter', () => ({ convertImageSmart: jest.fn(), convertToJPEG: jest.fn() }));
 jest.mock('../../services/audioUploadService', () => ({ uploadAudioTo3Speak: jest.fn() }));
 jest.mock('../../services/pointsService', () => ({ awardPoints: jest.fn() }));

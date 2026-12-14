@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { sortByPayoutRecursive } from '../utils/sortRepliesByPayout';
 import { getClient } from '../services/HiveClient';
 import { fetchThread, threadAuthors, type ThreadReply } from '../services/threadService';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 import { hasUserVoted } from '../utils/votes';
 import { getPostPayout } from '../utils/payout';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 const client = getClient();
 
@@ -93,8 +94,7 @@ export const useHivePostData = (
       return avatarProfileCache.current[authorName];
     }
     const immediate =
-      avatarService.getCachedAvatarUrl(authorName) ||
-      `https://images.hive.blog/u/${authorName}/avatar/original`;
+      immediateAvatarUrl(authorName);
     avatarProfileCache.current[authorName] = immediate;
     // Warm in background and update cache (no state coupling here)
     avatarService.getAvatarUrl(authorName).then(({ url, source }) => {
@@ -163,7 +163,7 @@ export const useHivePostData = (
         try {
           if (
             postData.permlink?.startsWith('snap-') ||
-            postData.parent_author === 'peak.snaps'
+            postData.parent_author === SNAPS_CONTAINER
           ) {
             isSnap = true;
           } else if (postData.json_metadata) {
@@ -249,8 +249,7 @@ export const useHivePostData = (
         replyCount: reply.children,
         payout: reply.payout,
         avatarUrl:
-          avatarService.getCachedAvatarUrl(reply.author) ||
-          `https://images.hive.blog/u/${reply.author}/avatar/original`,
+          immediateAvatarUrl(reply.author),
         hasUpvoted: hasUserVoted(reply.active_votes, userAtFetchTime),
         active_votes: reply.active_votes,
         json_metadata: reply.json_metadata,

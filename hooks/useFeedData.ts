@@ -1,13 +1,15 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { getClient } from '../services/HiveClient';
 import { useFollowingList, useCurrentUser } from '../store/context';
-import { avatarService } from '../services/AvatarService';
+import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
+import { getAvatarImageUrl } from '../utils/avatarUrl';
 import { ModerationService } from '../services/ModerationService';
 import { matchesFeedFilter, isModerationBlocked, type FeedFilter } from '../utils/feedFilter';
 import { useMutedAccounts } from './useMutedAccounts';
 import { usePatronList } from './usePatronList';
 import type { ActiveVote } from '../services/ModerationService';
 import { getPostPayout } from '../utils/payout';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 /**
  * Refactored Feed Data Hook with Ordered Container Map and Shared State Integration
@@ -93,7 +95,7 @@ interface ContainerMetadata {
   permlink: string;
   snaps: Snap[];
   created: string; // Blockchain timestamp for ordering
-  author: string; // Container author (usually 'peak.snaps')
+  author: string; // Container author (usually SNAPS_CONTAINER)
   fetchedAt: number; // When this container was fetched by the app
 }
 
@@ -410,11 +412,11 @@ export function useFeedData(): UseFeedDataReturn {
       // Extract unique authors from the provided snaps
       const authors = Array.from(new Set(snaps.map(s => s.author)));
 
-      // Immediately apply any cached URLs (or deterministic images.hive.blog fallback) to reduce empty avatars on first render
+      // Immediately apply any cached URLs (or the standard URL) to reduce empty avatars on first render
       const cachedUrls: Record<string, string> = {};
       authors.forEach(a => {
         const cached = avatarService.getCachedAvatarUrl(a);
-        cachedUrls[a] = cached || `https://images.hive.blog/u/${a}/avatar/original`;
+        cachedUrls[a] = cached || getAvatarImageUrl(a);
         try {
           console.log(`[Avatar][Feed] initial ${a} -> ${cachedUrls[a] || 'EMPTY'}`);
         } catch { }
@@ -486,7 +488,7 @@ export function useFeedData(): UseFeedDataReturn {
           'get_discussions_by_blog',
           [
             {
-              tag: 'peak.snaps',
+              tag: SNAPS_CONTAINER,
               limit,
               start_author: state.containerMap.getLastAuthor() || '',
               start_permlink: state.containerMap.getLastPermlink() || '',
@@ -578,7 +580,7 @@ export function useFeedData(): UseFeedDataReturn {
           const authors = Array.from(new Set(filteredSnaps.map(s => s.author)));
           const enriched = filteredSnaps.map(s => {
             const cached = avatarService.getCachedAvatarUrl(s.author);
-            const chosen = s.avatarUrl || cached || `https://images.hive.blog/u/${s.author}/avatar/original`;
+            const chosen = s.avatarUrl || cached || getAvatarImageUrl(s.author);
             try { console.log(`[Avatar][Feed] initial ${s.author} -> ${chosen || 'EMPTY'}`); } catch { }
             return { ...s, avatarUrl: chosen };
           });
@@ -634,7 +636,7 @@ export function useFeedData(): UseFeedDataReturn {
         'get_discussions_by_blog',
         [
           {
-            tag: 'peak.snaps',
+            tag: SNAPS_CONTAINER,
             limit: 1,
           },
         ]
@@ -688,7 +690,7 @@ export function useFeedData(): UseFeedDataReturn {
         const authors = Array.from(new Set(filteredSnaps.map(s => s.author)));
         const enriched = filteredSnaps.map(s => {
           const cached = avatarService.getCachedAvatarUrl(s.author);
-          const chosen = s.avatarUrl || cached || `https://images.hive.blog/u/${s.author}/avatar/original`;
+          const chosen = s.avatarUrl || cached || getAvatarImageUrl(s.author);
           try { console.log(`[Avatar][Feed] initial ${s.author} -> ${chosen || 'EMPTY'}`); } catch { }
           return { ...s, avatarUrl: chosen };
         });
@@ -930,8 +932,7 @@ export function useFeedData(): UseFeedDataReturn {
       ...snap,
       avatarUrl:
         snap.avatarUrl ||
-        avatarService.getCachedAvatarUrl(snap.author) ||
-        `https://images.hive.blog/u/${snap.author}/avatar/original`,
+        immediateAvatarUrl(snap.author),
     }));
 
     // Kick off background preloads to ensure updates arrive
@@ -970,8 +971,7 @@ export function useFeedData(): UseFeedDataReturn {
         ...snap,
         avatarUrl:
           snap.avatarUrl ||
-          avatarService.getCachedAvatarUrl(snap.author) ||
-          `https://images.hive.blog/u/${snap.author}/avatar/original`,
+          immediateAvatarUrl(snap.author),
       }));
       return { ...prev, snaps: enrichedSnaps };
     });
@@ -1007,8 +1007,7 @@ export function useFeedData(): UseFeedDataReturn {
           ...snap,
           avatarUrl:
             snap.avatarUrl ||
-            avatarService.getCachedAvatarUrl(snap.author) ||
-            `https://images.hive.blog/u/${snap.author}/avatar/original`,
+            immediateAvatarUrl(snap.author),
         }));
 
         // Fire-and-forget fetch if list is very short

@@ -17,18 +17,7 @@ import { accountStorageService, StoredAccount } from '../../services/AccountStor
 import { useAuth } from '../../hooks/useAuth';
 import { createAccountSelectionScreenStyles } from '../../styles/AccountSelectionScreenStyles';
 import { getTheme } from '../../constants/Colors';
-
-function formatLastUsed(timestamp: number): string {
-  const diff = Date.now() - timestamp;
-  if (diff < 0) return 'Just now';
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-  if (minutes < 2) return 'Just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
-}
+import { formatRelativeShort } from '../../utils/time';
 
 export default function AccountSelectionScreen(): React.JSX.Element {
   const colorScheme = useColorScheme();
@@ -150,7 +139,7 @@ export default function AccountSelectionScreen(): React.JSX.Element {
               </View>
             )}
           </View>
-          <Text style={styles.lastUsed}>{formatLastUsed(item.lastUsed)}</Text>
+          <Text style={styles.lastUsed}>{formatRelativeShort(item.lastUsed)}</Text>
         </View>
         {isSwitching && (
           <View style={styles.switchingOverlay}>

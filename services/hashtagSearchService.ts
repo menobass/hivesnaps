@@ -7,9 +7,9 @@
 import { getClient } from './HiveClient';
 import type { PostPayoutFields } from '../utils/payout';
 import type { ActiveVote } from './ModerationService';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 const PEAKD_TAGS_URL = 'https://peakd.com/api/public/snaps/tags';
-const SNAPS_CONTAINER = 'peak.snaps';
 const TIMEOUT_MS = 10_000;
 
 interface TagIndexEntry {

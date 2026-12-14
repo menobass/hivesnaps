@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { getClient } from '../services/HiveClient';
 import { findNewSnaps, type FilterableSnap } from '../utils/feedFilter';
+import { SNAPS_CONTAINER } from '../constants/Hive';
 
 /** How often to look for new snaps while the feed is on screen. */
 export const NEW_SNAPS_POLL_MS = 30_000;
 
 // Snaps are replies to the latest container post on this account.
-const CONTAINER_ACCOUNT = 'peak.snaps';
 
 // AppState.currentState is null (or 'unknown') until native reports it, so
 // only an explicit background/inactive state pauses polling.
@@ -88,7 +88,7 @@ export function useNewSnaps<T extends FilterableSnap>({
             try {
                 const client = getClient();
                 const [container] = await client.database.call('get_discussions_by_blog', [
-                    { tag: CONTAINER_ACCOUNT, limit: 1 },
+                    { tag: SNAPS_CONTAINER, limit: 1 },
                 ]);
                 if (!container || cancelled) return;
                 const replies: T[] = await client.database.call('get_content_replies', [

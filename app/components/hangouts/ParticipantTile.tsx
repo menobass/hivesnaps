@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { FontAwesome } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import { getAvatarImageUrl } from '../../../utils/avatarUrl';
 
 interface ParticipantTileProps {
   identity: string;
@@ -57,7 +58,7 @@ export default function ParticipantTile({
           ]}
         />
         <ExpoImage
-          source={{ uri: `https://images.hive.blog/u/${identity}/avatar/sm` }}
+          source={{ uri: getAvatarImageUrl(identity, 'small') }}
           style={[styles.avatar, { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }]}
           contentFit='cover'
         />

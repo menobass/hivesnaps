@@ -72,6 +72,8 @@ import { linkifyUrls } from '../../utils/linkifyUrls';
 import { detectLanguage, translateText, getLanguageName } from '../../services/translationService';
 import { getPatronTier, PatronTier } from '../../services/patronService';
 import PileTray from './PileTray';
+import { containsHtml } from '../../utils/contentProcessing';
+import { HASHTAG_PATTERN } from '../../utils/hashtags';
 
 interface SnapProps {
   snap: SnapData;
@@ -113,10 +115,6 @@ const removeYouTubeUrl = (text: string): string => {
     .join('\n');
 };
 
-// Utility to check if a string contains HTML tags
-function containsHtml(str: string): boolean {
-  return /<([a-z][\s\S]*?)>/i.test(str);
-}
 
 
 
@@ -262,10 +260,7 @@ const Snap: React.FC<SnapProps> = ({
   }, [author, avatarUrl]);
   // Process hashtags in text, converting them to clickable markdown links
   function processHashtags(text: string): string {
-    // Only match hashtags that are NOT part of URLs (not preceded by /)
-    // Support hyphens within hashtags: #react-native, #covid-19, etc.
-    // Pattern: #word(s) optionally followed by -word(s) (prevents starting/ending with -)
-    return text.replace(/(^|[^\/\w])#([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/g, (match, prefix, hashtag, offset, string) => {
+    return text.replace(new RegExp(HASHTAG_PATTERN), (match, prefix, hashtag, offset, string) => {
       const beforeMatch = string.substring(0, offset + prefix.length);
       const afterMatch = string.substring(offset + match.length);
       // Skip if already inside a markdown link [#tag](...)

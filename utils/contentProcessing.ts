@@ -64,10 +64,9 @@ export const linkifyHashtags = (text: string): string =>
 /**
  * Checks if a string contains HTML content
  */
-export const containsHtml = (str: string): boolean => {
-  const htmlRegex = /<[^>]*>/;
-  return htmlRegex.test(str);
-};
+export const containsHtml = (str: string): boolean =>
+  // A tag starts with a letter ("<p>", "</div>"); "I <3 you > all" isn't HTML.
+  /<\/?[a-z][^>]*>/i.test(str);
 
 /**
  * Processes content body by applying all necessary transformations

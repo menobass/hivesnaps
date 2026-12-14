@@ -3,6 +3,7 @@ import { PrivateKey } from '@hiveio/dhive';
 import { getClient } from '../services/HiveClient';
 import { accountStorageService } from '../services/AccountStorageService';
 import { postSnapWithBeneficiaries } from '../services/snapPostingService';
+import { SNAPS_CONTAINER, SNAPIE_COMMUNITY } from '../constants/Hive';
 
 export function useHangoutsAnnouncement() {
   const [isPosting, setIsPosting] = useState(false);
@@ -26,7 +27,7 @@ export function useHangoutsAnnouncement() {
 
       const client = getClient();
       const discussions = await client.database.call('get_discussions_by_blog', [
-        { tag: 'peak.snaps', limit: 1 },
+        { tag: SNAPS_CONTAINER, limit: 1 },
       ]);
       if (!discussions || discussions.length === 0) return;
       const container = discussions[0];
@@ -37,7 +38,7 @@ export function useHangoutsAnnouncement() {
       const permlink = `snap-${Date.now()}`;
       const json_metadata = JSON.stringify({
         app: 'hivesnaps/1.0',
-        tags: ['hive-178315', 'snaps', 'hangouts'],
+        tags: [SNAPIE_COMMUNITY, 'snaps', 'hangouts'],
       });
 
       if (isMountedRef.current) setIsPosting(true);
