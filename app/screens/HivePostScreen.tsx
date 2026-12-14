@@ -28,6 +28,10 @@ import { useReblog } from '../../hooks/useReblog';
 import { useHiveData } from '../../hooks/useHiveData';
 import { useHivePostData } from '../../hooks/useHivePostData';
 import { HivePostScreenStyles } from '../../styles/HivePostScreenStyles';
+import HiddenRepliesToggle, { HiddenReply } from '../components/HiddenRepliesToggle';
+import { useHiddenReplies } from '../../hooks/useHiddenReplies';
+import { createHiddenRepliesStyles } from '../../styles/HiddenRepliesStyles';
+import { isMarkedHidden, markHidden } from '../../utils/hideComments';
 // useReply and useGifPicker removed - now using ComposeScreen for reply
 import UpvoteModal from '../../components/UpvoteModal';
 import VotersModal from '../components/VotersModal';
@@ -194,18 +198,24 @@ const HivePostScreen = () => {
   const postMediaInfo = useMemo(() => detectMediaInBody(post?.body ?? ''), [post?.body]);
 
   // Comments hidden by a muted author (community-muted + personally-muted
-  // accounts) or a content filter (muted tag/app, "Hide game results").
+  // accounts) or a content filter (muted tag/app, "Hide game results"), unless
+  // someone asks to see them.
   const { filter: isFilteredOut } = useContentFilter(contentFilterStore);
   const authorMoodBadge = useMoodBadge(post?.author);
-  const filteredComments = useMemo(() => {
-    if (!comments) return comments;
-
+  const isHiddenComment = useMemo(() => {
     // Ensure mutedList is a Set for efficient lookups
     const mutedSet = mutedList ? (mutedList instanceof Set ? mutedList : new Set(mutedList)) : new Set<string>();
-
+    return (comment: { author: string }) =>
+      mutedSet.has(comment.author) || isFilteredOut(comment as Parameters<typeof isFilteredOut>[0]);
+  }, [mutedList, isFilteredOut]);
+  const hiddenReplies = useHiddenReplies(comments, isHiddenComment, `${author}/${permlink}`);
+  const hiddenStyles = useMemo(() => createHiddenRepliesStyles(isDark), [isDark]);
+  const filteredComments = useMemo(() => {
+    if (!comments) return comments;
+    if (hiddenReplies.shown) return markHidden(comments, isHiddenComment);
     // A hidden comment's replies stay, moved up into its place (as in snap conversations).
-    return hideComments(comments, comment => mutedSet.has(comment.author) || isFilteredOut(comment));
-  }, [comments, mutedList, isFilteredOut]);
+    return hideComments(comments, isHiddenComment);
+  }, [comments, isHiddenComment, hiddenReplies.shown]);
 
   // Function to flatten nested comments into a flat array with level information
   // This follows the same pattern as ConversationScreen for consistency
@@ -615,13 +625,13 @@ const HivePostScreen = () => {
           {!commentsLoading && !commentsError && filteredComments.length > 0 && (
             <View style={HivePostScreenStyles.commentsList}>
               {flattenComments(filteredComments).map(comment => (
+                <HiddenReply
+                  key={comment.author + comment.permlink + '-' + comment.visualLevel}
+                  hidden={isMarkedHidden(comment)}
+                  onHide={hiddenReplies.toggle}
+                  styles={hiddenStyles}
+                >
                 <Snap
-                  key={
-                    comment.author +
-                    comment.permlink +
-                    '-' +
-                    comment.visualLevel
-                  }
                   snap={{ ...comment, community: post?.category }}
                   onUpvotePress={handleCommentUpvotePress}
                   onReplyPress={handleOpenReplyModal}
@@ -640,12 +650,22 @@ const HivePostScreen = () => {
                   compactMode={true}
                   showAuthor={true}
                 />
+                </HiddenReply>
               ))}
             </View>
           )}
 
-          {/* No Comments State */}
-          {!commentsLoading && !commentsError && filteredComments.length === 0 && (
+          {!commentsLoading && !commentsError && hiddenReplies.count > 0 && (
+            <HiddenRepliesToggle
+              count={hiddenReplies.count}
+              shown={hiddenReplies.shown}
+              onToggle={hiddenReplies.toggle}
+              styles={hiddenStyles}
+            />
+          )}
+
+          {/* No Comments State (none at all, not just hidden ones) */}
+          {!commentsLoading && !commentsError && filteredComments.length === 0 && hiddenReplies.count === 0 && (
             <View style={HivePostScreenStyles.noCommentsContainer}>
               <FontAwesome name='comment-o' size={32} color={colors.icon} />
               <Text
