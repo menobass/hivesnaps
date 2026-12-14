@@ -64,7 +64,10 @@ export async function fetchNotifications(
     const result: HiveNotification[] | null = await getClient().call('bridge', 'account_notifications', params);
     return result || [];
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    // Only reached once every node has failed, which in practice means the
+    // device was briefly offline (e.g. just back from the background). The
+    // next poll recovers, so this is a warning, not an error.
+    console.warn('[notifications] Couldn’t load notifications (offline?):', error);
     return [];
   }
 }
@@ -86,7 +89,7 @@ export async function fetchUnreadNotificationState(
     });
     return result || { lastread: '1970-01-01T00:00:00', unread: 0 };
   } catch (error) {
-    console.error('Error fetching unread notification state:', error);
+    console.warn('[notifications] Couldn’t load the unread state (offline?):', error);
     return { lastread: '1970-01-01T00:00:00', unread: 0 };
   }
 }

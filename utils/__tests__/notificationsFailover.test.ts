@@ -56,9 +56,15 @@ it('reads the unread state through bridge.unread_notifications', async () => {
   expect(mockCall).toHaveBeenLastCalledWith(expect.any(String), 'bridge', 'unread_notifications', { account: 'meno' });
 });
 
-it('falls back to nothing new only when every node fails', async () => {
+it('falls back to nothing new only when every node fails, with a warning', async () => {
   mockCall.mockRejectedValue(new Error('down'));
-  jest.spyOn(console, 'error').mockImplementationOnce(() => {}).mockImplementationOnce(() => {});
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const warn = console.warn as jest.Mock;
+  warn.mockClear();
   await expect(fetchNotifications('meno')).resolves.toEqual([]);
   await expect(fetchUnreadNotificationState('meno')).resolves.toEqual({ lastread: '1970-01-01T00:00:00', unread: 0 });
+  // Being offline for a moment is expected: a warning each, not a red error.
+  expect(error).not.toHaveBeenCalled();
+  expect(warn.mock.calls.filter(c => String(c[0]).startsWith('[notifications]'))).toHaveLength(2);
+  error.mockRestore();
 });
