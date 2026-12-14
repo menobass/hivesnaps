@@ -4,11 +4,11 @@
 
 export const SAFETY_CONFIG = {
   // Child Safety Standards URL for Google Play compliance
-  CHILD_SAFETY_STANDARDS_URL: 'https://menobass.github.io/hivesnaps/child-safety-standards.html',
+  CHILD_SAFETY_STANDARDS_URL: 'https://mantequilla-soft.github.io/snapie-mobile/docs/child-safety-standards.html',
   
   // Other safety-related URLs
-  PRIVACY_POLICY_URL: 'https://menobass.github.io/hivesnaps/privacy-policy.html',
-  TERMS_OF_SERVICE_URL: 'https://menobass.github.io/hivesnaps/index.html',
+  PRIVACY_POLICY_URL: 'https://mantequilla-soft.github.io/snapie-mobile/docs/privacy-policy.html',
+  TERMS_OF_SERVICE_URL: 'https://mantequilla-soft.github.io/snapie-mobile/docs/',
   
   // Emergency contact information
   EMERGENCY_CONTACTS: {

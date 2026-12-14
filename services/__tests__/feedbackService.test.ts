@@ -47,12 +47,12 @@ it('checks screenshot type and size', () => {
 
 describe('submitFeedback', () => {
     it('posts to snapie.io with the token, the hivesnaps source and the app version', async () => {
-        reply({ url: 'https://github.com/Mantequilla-Soft/hivesnaps/issues/1' }, true, 201);
+        reply({ url: 'https://github.com/Mantequilla-Soft/snapie-mobile/issues/1' }, true, 201);
         const result = await submitFeedback(
             { title: ' Crash ', body: ' It broke ', category: 'bug', screenshotUrl: 'https://images.hive.blog/x.png' },
             'JWT'
         );
-        expect(result).toEqual({ ok: true, issueUrl: 'https://github.com/Mantequilla-Soft/hivesnaps/issues/1' });
+        expect(result).toEqual({ ok: true, issueUrl: 'https://github.com/Mantequilla-Soft/snapie-mobile/issues/1' });
         const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
         expect(url).toBe('https://snapie.io/api/feedback');
         expect(init.method).toBe('POST');
