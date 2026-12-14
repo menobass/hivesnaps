@@ -28,7 +28,7 @@ import { useReblog } from '../../hooks/useReblog';
 import { useHiveData } from '../../hooks/useHiveData';
 import { useHivePostData } from '../../hooks/useHivePostData';
 import { HivePostScreenStyles } from '../../styles/HivePostScreenStyles';
-import HiddenRepliesToggle from '../components/HiddenRepliesToggle';
+import HiddenRepliesToggle, { HiddenReply } from '../components/HiddenRepliesToggle';
 import { useHiddenReplies } from '../../hooks/useHiddenReplies';
 import { createHiddenRepliesStyles } from '../../styles/HiddenRepliesStyles';
 import { isMarkedHidden, markHidden } from '../../utils/hideComments';
@@ -625,9 +625,11 @@ const HivePostScreen = () => {
           {!commentsLoading && !commentsError && filteredComments.length > 0 && (
             <View style={HivePostScreenStyles.commentsList}>
               {flattenComments(filteredComments).map(comment => (
-                <View
+                <HiddenReply
                   key={comment.author + comment.permlink + '-' + comment.visualLevel}
-                  style={isMarkedHidden(comment) ? hiddenStyles.hiddenReply : undefined}
+                  hidden={isMarkedHidden(comment)}
+                  onHide={hiddenReplies.toggle}
+                  styles={hiddenStyles}
                 >
                 <Snap
                   snap={{ ...comment, community: post?.category }}
@@ -648,7 +650,7 @@ const HivePostScreen = () => {
                   compactMode={true}
                   showAuthor={true}
                 />
-                </View>
+                </HiddenReply>
               ))}
             </View>
           )}

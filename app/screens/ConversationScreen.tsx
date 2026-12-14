@@ -22,7 +22,7 @@ import {
 } from 'react-native';
 import RenderHtml from 'react-native-render-html';
 import { ConversationScreenStyles } from '../../styles/ConversationScreenStyles';
-import HiddenRepliesToggle from '../components/HiddenRepliesToggle';
+import HiddenRepliesToggle, { HiddenReply } from '../components/HiddenRepliesToggle';
 import { useHiddenReplies } from '../../hooks/useHiddenReplies';
 import { createHiddenRepliesStyles } from '../../styles/HiddenRepliesStyles';
 import { isMarkedHidden, markHidden } from '../../utils/hideComments';
@@ -1476,9 +1476,11 @@ const ConversationScreenRefactored = () => {
             )}
             <View style={ConversationScreenStyles.repliesList}>
               {filteredReplies.map(reply => (
-                <View
+                <HiddenReply
                   key={reply.author + reply.permlink + '-' + reply.visualLevel}
-                  style={isMarkedHidden(reply) ? hiddenStyles.hiddenReply : undefined}
+                  hidden={isMarkedHidden(reply)}
+                  onHide={hiddenReplies.toggle}
+                  styles={hiddenStyles}
                 >
                 <Snap
                   snap={reply}
@@ -1499,7 +1501,7 @@ const ConversationScreenRefactored = () => {
                   compactMode={true}
                   showAuthor={true}
                 />
-                </View>
+                </HiddenReply>
               ))}
               {hiddenReplies.count > 0 && (
                 <HiddenRepliesToggle
