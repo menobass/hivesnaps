@@ -682,6 +682,9 @@ const FeedScreenRefactored = () => {
       // Now refresh feed snaps with fresh muted/following data (returns a promise)
       ops.push(refreshSnaps());
 
+      // The trending shelf too (fire-and-forget; the feed doesn't wait on it).
+      void fetchTrending();
+
       if (username) {
         // Voting power + profile refreshers are fire-and-forget (not returning promises)
         try { refreshVotingPower(); } catch (e) { console.warn('[FeedScreen] refreshVotingPower error (non-blocking):', e); }

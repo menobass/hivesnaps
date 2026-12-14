@@ -8,8 +8,11 @@
 import type { Snap } from '../hooks/useFeedData';
 
 const DISCOVERY_URL = 'https://snapie.io/api/discovery/snap-candidates';
-const FETCH_TIMEOUT_MS = 10_000;
-const ERROR_RETRY_TTL_MS = 5 * 60 * 1000; // backoff after a failure
+// snapie.io sometimes needs ~10 s while it recomputes the list (then answers
+// in well under a second), and nothing waits on this request, so be patient.
+const FETCH_TIMEOUT_MS = 20_000;
+/** After a failure, calls return nothing for this long before trying again. */
+export const TRENDING_RETRY_MS = 60 * 1000;
 const LIMIT = 10;
 
 export type DiscoveryReason = 'trending' | 'resurrected';
@@ -25,6 +28,12 @@ interface DiscoveryResponse {
 }
 
 let cooldownUntil = 0;
+let lastFetchFailed = false;
+
+/** Whether the last request failed (so an empty result means "couldn't load", not "nothing trending"). */
+export function didLastTrendingFetchFail(): boolean {
+  return lastFetchFailed;
+}
 
 export async function fetchTrendingSnaps(username?: string): Promise<TrendingSnap[]> {
   if (Date.now() < cooldownUntil) {
@@ -45,10 +54,14 @@ export async function fetchTrendingSnaps(username?: string): Promise<TrendingSna
       throw new Error(`Discovery feed fetch failed: ${res.status} ${res.statusText}`);
     }
     const data: DiscoveryResponse = await res.json();
+    lastFetchFailed = false;
     return data.items ?? [];
   } catch (error) {
-    console.error('[discoveryService] Error fetching trending snaps:', error);
-    cooldownUntil = Date.now() + ERROR_RETRY_TTL_MS;
+    // Expected now and then (a slow or unreachable snapie.io); the feed works
+    // without the trending snaps, so this is a warning, not an error.
+    console.warn('[discoveryService] Couldn’t load trending snaps, will try again later:', error);
+    lastFetchFailed = true;
+    cooldownUntil = Date.now() + TRENDING_RETRY_MS;
     return [];
   } finally {
     clearTimeout(timer);
