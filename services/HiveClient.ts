@@ -45,11 +45,32 @@ const FALLBACK_NODES = [
   'https://api.c0ff33a.uk',
 ];
 
+// dhive retries a failed request in an endless loop unless the error has a
+// `code` — and React Native's "Network request failed" and dhive's own
+// "HTTP 502" don't. Our timeout only stops *waiting*, so abandoned requests
+// kept retrying every ~10 s until the network came back (issue #374). This
+// module already switches nodes itself, so let dhive retry once, quickly,
+// then give up: its loop ends when `backoff` throws.
+const DHIVE_MAX_TRIES = 2;
+const DHIVE_RETRY_DELAY_MS = 250;
+
+/** A dhive client for one node, whose requests stop after DHIVE_MAX_TRIES. */
+export function createNodeClient(node: string): Client {
+  return new Client([node], {
+    backoff: (tries: number): number => {
+      if (tries + 1 >= DHIVE_MAX_TRIES) {
+        throw new Error(`Hive node ${node} failed ${DHIVE_MAX_TRIES} times in a row`);
+      }
+      return DHIVE_RETRY_DELAY_MS;
+    },
+  });
+}
+
 // --- State ---
 
 let nodeList: string[] = [...FALLBACK_NODES];
 let currentNodeIndex = 0;
-let currentClient = new Client([nodeList[currentNodeIndex]]);
+let currentClient = createNodeClient(nodeList[currentNodeIndex]);
 let lastRefreshedAt = 0;
 
 // --- Beacon fetching ---
@@ -111,7 +132,7 @@ async function refreshNodeList(): Promise<void> {
     currentNodeIndex = idx;
   } else {
     currentNodeIndex = 0;
-    currentClient = new Client([nodeList[0]]);
+    currentClient = createNodeClient(nodeList[0]);
     if (__DEV__) {
       console.log(`[HiveClient] Current node dropped from list, switched to ${nodeList[0]}`);
     }
@@ -143,7 +164,7 @@ async function maybeRefreshNodeList(): Promise<void> {
 
 function rotateNode(): void {
   currentNodeIndex = (currentNodeIndex + 1) % nodeList.length;
-  currentClient = new Client([nodeList[currentNodeIndex]]);
+  currentClient = createNodeClient(nodeList[currentNodeIndex]);
   if (__DEV__) {
     console.log(`[HiveClient] Rotated to node: ${nodeList[currentNodeIndex]}`);
   }
