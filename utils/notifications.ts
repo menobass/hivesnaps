@@ -1,5 +1,5 @@
 import { Client, PrivateKey, Operation } from '@hiveio/dhive';
-import { getCurrentNode, hiveCall } from '../services/HiveClient';
+import { getClient } from '../services/HiveClient';
 
 export interface HiveNotification {
   id: number;
@@ -59,22 +59,15 @@ export async function fetchNotifications(
     const params: Record<string, string | number> = { account, limit };
     if (lastId !== undefined) params.last_id = lastId;
 
-    const data = await hiveCall(async () => {
-      const response = await fetch(getCurrentNode(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'bridge.account_notifications',
-          params,
-          id: 1,
-        }),
-      });
-      return response.json();
-    });
-    return data.result || [];
+    // Through the shared client: a node that answers with an error counts as
+    // failed, so the next node is tried instead of showing an empty list.
+    const result: HiveNotification[] | null = await getClient().call('bridge', 'account_notifications', params);
+    return result || [];
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    // Only reached once every node has failed, which in practice means the
+    // device was briefly offline (e.g. just back from the background). The
+    // next poll recovers, so this is a warning, not an error.
+    console.warn('[notifications] Couldn’t load notifications (offline?):', error);
     return [];
   }
 }
@@ -91,22 +84,12 @@ export async function fetchUnreadNotificationState(
   account: string
 ): Promise<UnreadNotificationState> {
   try {
-    const data = await hiveCall(async () => {
-      const response = await fetch(getCurrentNode(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'bridge.unread_notifications',
-          params: { account },
-          id: 1,
-        }),
-      });
-      return response.json();
+    const result: UnreadNotificationState | null = await getClient().call('bridge', 'unread_notifications', {
+      account,
     });
-    return data.result || { lastread: '1970-01-01T00:00:00', unread: 0 };
+    return result || { lastread: '1970-01-01T00:00:00', unread: 0 };
   } catch (error) {
-    console.error('Error fetching unread notification state:', error);
+    console.warn('[notifications] Couldn’t load the unread state (offline?):', error);
     return { lastread: '1970-01-01T00:00:00', unread: 0 };
   }
 }

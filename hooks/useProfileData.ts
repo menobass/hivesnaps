@@ -4,6 +4,7 @@ import { avatarService, immediateAvatarUrl } from '../services/AvatarService';
 import { useUserProfile } from '../store/context';
 import { vestsToHp } from '../utils/hiveCalculations';
 import { currentProfile, readProfileFields } from '../utils/profileMetadata';
+import { fetchReputation } from '../services/reputationService';
 
 // Profile data interface
 export interface ProfileData {
@@ -75,63 +76,12 @@ export const useProfileData = (username: string | undefined) => {
 
       const account = accounts[0];
 
-      // Method 2: Fetch reputation with fallback
-      let reputation = 25; // fallback
-      try {
-        console.log(
-          'Fetching reputation from Hive API for:',
-          username
-        );
-        let reputationResponse = await fetch(
-          `https://api.hive.blog/reputation-api/accounts/${username}/reputation`
-        );
-
-        // If primary fails, try fallback
-        if (!reputationResponse.ok) {
-          console.log(
-            'Primary API failed, trying fallback syncad.com API'
-          );
-          reputationResponse = await fetch(
-            `https://api.syncad.com/reputation-api/accounts/${username}/reputation`
-          );
-        }
-
-        if (reputationResponse.ok) {
-          const reputationText = await reputationResponse.text();
-          const reputationNumber = parseInt(reputationText.trim(), 10);
-          if (!isNaN(reputationNumber)) {
-            reputation = reputationNumber;
-            console.log(
-              'Successfully fetched reputation from API:',
-              reputation
-            );
-          } else {
-            console.log(
-              'Invalid reputation response from API:',
-              reputationText
-            );
-          }
-        } else {
-          console.log(
-            'Failed to fetch reputation from both APIs, using fallback:',
-            reputation
-          );
-        }
-      } catch (reputationError) {
-        console.log('Error fetching reputation from API:', reputationError);
-      }
+      const reputation = await fetchReputation(username);
 
       // 🔍 DEBUG: Log the raw account data
       console.log(`\n=== PROFILE DEBUG for @${username} ===`);
       console.log('Raw account object keys:', Object.keys(account));
       console.log('FULL ACCOUNT OBJECT:', JSON.stringify(account, null, 2));
-      console.log('Raw reputation:', account.reputation);
-      console.log('Raw reputation type:', typeof account.reputation);
-
-      // Try alternative reputation field names
-      console.log('account.rep:', account.rep);
-      console.log('account.reputation_score:', account.reputation_score);
-      console.log('account.user_reputation:', account.user_reputation);
 
       console.log('Raw balance:', account.balance);
       console.log('Raw HBD balance:', account.hbd_balance);
@@ -237,7 +187,7 @@ export const useProfileData = (username: string | undefined) => {
         avatarUrl: globalProfile && globalProfile.profile_image
           ? `${globalProfile.profile_image}?t=${globalProfile.profile_image_last_updated || Date.now()}`
           : cachedAvatar,
-        reputation: reputation, // Direct from API - no need for rounding!
+        reputation,
         hivePower: Math.round(hivePower * 100) / 100,
         hive: Math.round(hiveBalance * 1000) / 1000,
         hbd: Math.round(hbdBalance * 1000) / 1000,
