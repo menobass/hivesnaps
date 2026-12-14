@@ -5,7 +5,7 @@ import bundledChangelog from '../changelog/changelog.json';
 import { parseChangelog, type ChangelogEntry } from '../utils/changelog';
 
 /** The changelog on `main`: edits there reach installed apps without a store release. */
-export const CHANGELOG_URL = 'https://raw.githubusercontent.com/Mantequilla-Soft/hivesnaps/main/changelog/changelog.json';
+export const CHANGELOG_URL = 'https://raw.githubusercontent.com/Mantequilla-Soft/snapie-mobile/main/changelog/changelog.json';
 const FETCH_TIMEOUT_MS = 8_000;
 const LAST_SEEN_KEY = 'whatsNew.lastSeenVersion';
 const SHOW_ON_UPDATE_KEY = 'whatsNew.showOnUpdate';

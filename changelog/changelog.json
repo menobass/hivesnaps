@@ -3,9 +3,13 @@
     {
       "version": "1.4.0",
       "date": "2026-11-25",
-      "title": "Hide game results, swaps, profile editing and more",
+      "title": "Communities, app lock, content filters and more",
       "items": [
         { "type": "feature", "text": "Content filters: hide snaps by tag, by the app they were posted from, or both, and turn on \"Hide game results\" with one switch. Your filters sync with snapie.io, and \"Hide posts like this\" is in every snap's ••• menu." },
+        { "type": "feature", "text": "Communities: browse, search, join and leave Hive communities from the \"Communities\" chip on the home feed." },
+        { "type": "feature", "text": "App lock: ask for Face ID, fingerprint or your phone's passcode when you open the app, or come back after a minute away. Turn it on in your profile." },
+        { "type": "feature", "text": "Dictation: tap Dictate in the composer and speak, and your words are typed for you." },
+        { "type": "feature", "text": "Post rewards: choose how your new snaps, replies and posts are paid, 50/50, all powered up, or burned to @null. Set it in your profile." },
         { "type": "feature", "text": "Wallet: swap HIVE and HBD instantly at market prices, or convert HBD to HIVE over 3.5 days." },
         { "type": "feature", "text": "Notifications open with an activity summary for today, this week or this month. Tap a count to see only those notifications." },
         { "type": "feature", "text": "Type @ while writing to pick an account to mention." },
@@ -19,10 +23,24 @@
         { "type": "feature", "text": "Buy Snapie Points with HBD, and see your points history from the points card on your profile." },
         { "type": "feature", "text": "Tap a vote count to see who voted, and tap Followers or Following on a profile to see the lists." },
         { "type": "feature", "text": "Snap-Cast: follow a snap thread live as replies come in." },
+        { "type": "feature", "text": "Mood badges people equip on snapie.io show on the corner of their avatar." },
+        { "type": "feature", "text": "Profiles show a content profile (what the account writes about) and its curation score, like on snapie.io." },
+        { "type": "feature", "text": "Replies hidden by mutes or your content filters are counted at the end of a thread, with a Show button to read them." },
         { "type": "improvement", "text": "3Speak audio links and playlists play right in the snap." },
         { "type": "improvement", "text": "The home feed shows a \"N new snaps\" banner instead of jumping, and a banner when you have rewards to claim." },
+        { "type": "improvement", "text": "Hashtag search is much faster." },
+        { "type": "improvement", "text": "3Speak shorts links play as videos in snaps, replies and blog posts." },
+        { "type": "improvement", "text": "Comment threads load faster." },
+        { "type": "improvement", "text": "When you reach 3Speak's daily upload limit (1 video, 3 shorts and 2 audio files for free accounts), the app explains the limit, and a recording that fails to upload is kept so you can try again." },
+        { "type": "improvement", "text": "Snapie uses the same shared blacklists as snapie.io, so known spam and abuse accounts are hidden from your feeds, replies, notifications, communities and Shorts." },
+        { "type": "improvement", "text": "\"What's new\" no longer pops up after every update unless you turn it on in your profile. A \"New\" label shows when there are notes for a version you haven't opened yet." },
+        { "type": "improvement", "text": "The app keeps working when a Hive server is down, switching to another one for notifications and reputation, and it stops retrying in the background while you're offline." },
         { "type": "fix", "text": "Fixed an \"Authentication failed\" error that could appear right after opening the app." },
-        { "type": "fix", "text": "Blog feed cards show when you've already voted, and your recent votes stay visible after refreshing." }
+        { "type": "fix", "text": "Blog feed cards show when you've already voted, and your recent votes stay visible after refreshing." },
+        { "type": "fix", "text": "Posts and snaps older than a week show what they actually paid, instead of $0.00." },
+        { "type": "fix", "text": "3Speak videos start playing on the first tap." },
+        { "type": "fix", "text": "Muted authors stay hidden while the mute list reloads." },
+        { "type": "fix", "text": "Trending snaps load when snapie.io is slow, and try again a minute later if they don't." }
       ]
     }
   ]
