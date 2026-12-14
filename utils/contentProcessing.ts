@@ -1,4 +1,5 @@
 import { extractImageUrls } from './extractImageUrls';
+import { HASHTAG_PATTERN } from './hashtags';
 import {
   extractVideoInfo,
   removeVideoUrls,
@@ -57,12 +58,8 @@ export const linkifyMentions = (text: string): string => {
  * Linkifies hashtags (#tag) in text content
  * Supports hyphens within hashtags: #react-native, #covid-19, etc.
  */
-export const linkifyHashtags = (text: string): string => {
-  // Only match hashtags that are NOT part of URLs (not preceded by /)
-  // Pattern: #word(s) optionally followed by -word(s) (prevents starting/ending with -)
-  const hashtagRegex = /(^|[^\/\w])#([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/g;
-  return text.replace(hashtagRegex, '$1[#$2](https://peakd.com/trending/$2)');
-};
+export const linkifyHashtags = (text: string): string =>
+  text.replace(new RegExp(HASHTAG_PATTERN), '$1[#$2](https://peakd.com/trending/$2)');
 
 /**
  * Checks if a string contains HTML content
