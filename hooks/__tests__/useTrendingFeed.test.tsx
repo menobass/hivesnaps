@@ -6,6 +6,8 @@
 
 jest.mock('../../services/discoveryService', () => ({
   fetchTrendingSnaps: jest.fn(),
+  didLastTrendingFetchFail: jest.fn(() => false),
+  TRENDING_RETRY_MS: 60_000,
 }));
 
 jest.mock('../../services/AvatarService', () => ({
@@ -17,10 +19,11 @@ jest.mock('../../services/AvatarService', () => ({
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { useTrendingFeed, UseTrendingFeedResult } from '../useTrendingFeed';
-import { fetchTrendingSnaps } from '../../services/discoveryService';
+import { didLastTrendingFetchFail, fetchTrendingSnaps } from '../../services/discoveryService';
 import { avatarService } from '../../services/AvatarService';
 
 const mockFetchTrendingSnaps = fetchTrendingSnaps as jest.Mock;
+const mockDidFail = didLastTrendingFetchFail as jest.Mock;
 const mockGetAvatarUrl = avatarService.getAvatarUrl as jest.Mock;
 
 // `container` is mutated in place on every re-render, so callers must read
@@ -126,5 +129,31 @@ describe('useTrendingFeed', () => {
     expect(hook.result.trending).toEqual([]);
     expect(hook.result.error).toBe('unexpected failure');
     expect(hook.result.loading).toBe(false);
+  });
+
+  it('keeps what it shows after a failed request, and tries once more after the cooldown', async () => {
+    jest.useFakeTimers();
+    try {
+      mockFetchTrendingSnaps.mockResolvedValueOnce([trendingItem()]);
+      const container = renderUseTrendingFeed();
+      await act(async () => { await container.result.fetchTrending(); });
+      expect(container.result.trending).toHaveLength(1);
+
+      // A pull-to-refresh that fails leaves the shelf as it was...
+      mockDidFail.mockReturnValueOnce(true);
+      mockFetchTrendingSnaps.mockResolvedValueOnce([]);
+      await act(async () => { await container.result.fetchTrending(); });
+      expect(container.result.trending).toHaveLength(1);
+      expect(mockFetchTrendingSnaps).toHaveBeenCalledTimes(2);
+
+      // ...and a minute later it's tried again, once.
+      mockFetchTrendingSnaps.mockResolvedValueOnce([trendingItem({ permlink: 'snap-2' }), trendingItem({ permlink: 'snap-3' })]);
+      await act(async () => { jest.advanceTimersByTime(61_000); });
+      await act(async () => {});
+      expect(mockFetchTrendingSnaps).toHaveBeenCalledTimes(3);
+      expect(container.result.trending).toHaveLength(2);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

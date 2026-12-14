@@ -74,6 +74,7 @@ describe('discoveryService', () => {
   });
 
   it('returns an empty array and does not throw on fetch failure', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
     (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('network down'));
 
     const result = await fetchTrendingSnaps();
@@ -103,5 +104,43 @@ describe('discoveryService', () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(1); // no second attempt while on cooldown
     expect(result).toEqual([]);
+  });
+
+  it('waits 20 s for a slow answer before giving up', async () => {
+    jest.useFakeTimers();
+    try {
+      let signal: AbortSignal | undefined;
+      (global.fetch as jest.Mock).mockImplementationOnce((_url: string, init: { signal: AbortSignal }) => {
+        signal = init.signal;
+        return new Promise(() => {});
+      });
+      void fetchTrendingSnaps();
+      jest.advanceTimersByTime(15_000); // snapie.io took 10.5 s when recomputing
+      expect(signal?.aborted).toBe(false);
+      jest.advanceTimersByTime(5_000);
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('says whether the last request failed, logs a warning not an error, and tries again after a minute', async () => {
+    const { didLastTrendingFetchFail, TRENDING_RETRY_MS } = require('../discoveryService');
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+
+    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('Aborted'));
+    await fetchTrendingSnaps();
+    expect(didLastTrendingFetchFail()).toBe(true);
+    expect(warn).toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(TRENDING_RETRY_MS).toBe(60_000);
+
+    now.mockReturnValue(1_000_000 + TRENDING_RETRY_MS);
+    mockFetchOnce([trendingItem()]);
+    await expect(fetchTrendingSnaps()).resolves.toHaveLength(1);
+    expect(didLastTrendingFetchFail()).toBe(false);
+    now.mockRestore();
   });
 });
