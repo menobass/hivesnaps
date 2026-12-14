@@ -73,6 +73,17 @@ it('shows an error, stops loading more by itself, and retries the page that fail
   expect(authors()).toEqual(['a', 'b']);
 });
 
+it('retries an older page that failed even when the list is still empty', async () => {
+  page.mockResolvedValueOnce({ snaps: [], nextStartId: 20 }); // every snap on page 1 was deleted
+  await render('nft');
+  page.mockRejectedValueOnce(new Error('down'));
+  await act(async () => result.loadMore());
+  page.mockResolvedValueOnce({ snaps: [snap('b')], nextStartId: null });
+  await act(async () => result.retry());
+  expect(page).toHaveBeenLastCalledWith('nft', 20, expect.any(AbortSignal));
+  expect(authors()).toEqual(['b']);
+});
+
 it("drops a slow answer for the previous tag", async () => {
   let finishOld: (v: HashtagPage) => void = () => {};
   page.mockReturnValueOnce(new Promise<HashtagPage>(res => { finishOld = res; }));

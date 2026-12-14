@@ -14,3 +14,18 @@ export function snapTags(body: string): string[] {
   const hashtags = extractHashtags(body).filter(tag => !BASE_TAGS.includes(tag));
   return [...BASE_TAGS, ...hashtags].slice(0, MAX_TAGS);
 }
+
+/**
+ * An edited snap's tags: the tags it had, less those that came from the old
+ * text's hashtags, plus the new text's hashtags. Other tags (the base tags,
+ * ones another app added) stay.
+ */
+export function editedSnapTags(existingTags: unknown, oldBody: string, newBody: string): string[] {
+  const existing = Array.isArray(existingTags)
+    ? existingTags.filter((tag): tag is string => typeof tag === 'string')
+    : [];
+  const oldHashtags = new Set(extractHashtags(oldBody).filter(tag => !BASE_TAGS.includes(tag)));
+  const kept = existing.filter(tag => !oldHashtags.has(tag.toLowerCase()));
+  const added = extractHashtags(newBody).filter(tag => !kept.includes(tag));
+  return [...kept, ...added].slice(0, MAX_TAGS);
+}

@@ -11,6 +11,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import { avatarService } from '../../services/AvatarService';
 import { hasUserVoted } from '../../utils/votes';
 import { useHashtagSnaps } from '../../hooks/useHashtagSnaps';
+import type { HashtagSnap } from '../../services/hashtagSearchService';
 import { createDiscoveryScreenStyles } from '../../styles/DiscoveryScreenStyles';
 import { useHiveData } from '../../hooks/useHiveData';
 import { useUpvote } from '../../hooks/useUpvote';
@@ -95,7 +96,8 @@ const DiscoveryScreen = () => {
 
   const { updateSnap } = tagged;
   const updateSnapInList = useCallback(
-    (author: string, permlink: string, updates: any) => updateSnap(author, permlink, { ...updates, hasUpvoted: true }),
+    (author: string, permlink: string, updates: Partial<HashtagSnap>): void =>
+      updateSnap(author, permlink, { ...updates, hasUpvoted: true }),
     [updateSnap]
   );
 

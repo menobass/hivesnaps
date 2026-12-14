@@ -6,6 +6,7 @@ import { uploadImageSmart } from '../utils/imageUploadService';
 import { stripImageTags, getAllImageUrls } from '../utils/extractImageInfo';
 import * as ImagePicker from 'expo-image-picker';
 import { convertImageSmart } from '../utils/imageConverter';
+import { editedSnapTags } from '../utils/snapTags';
 
 const client = getClient();
 
@@ -272,6 +273,12 @@ export const useEdit = (
         edited: true,
         edit_timestamp: new Date().toISOString(),
       };
+
+      // A snap's hashtags are also its tags (tag search reads those), so an
+      // edit that changes the hashtags changes the tags.
+      if (originalPost.parent_author === 'peak.snaps') {
+        json_metadata.tags = editedSnapTags(existingMetadata.tags, originalPost.body || '', body);
+      }
 
       // Add all images and GIFs to metadata
       const allMedia = [...images, ...gifs];

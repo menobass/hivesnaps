@@ -1,5 +1,5 @@
 import { extractHashtags } from '../hashtags';
-import { snapTags } from '../snapTags';
+import { editedSnapTags, snapTags } from '../snapTags';
 
 describe('extractHashtags', () => {
   it('finds hashtags, lowercase, once each, in order', () => {
@@ -13,6 +13,10 @@ describe('extractHashtags', () => {
   it("skips anything that isn't a tag", () => {
     const text = 'see https://x.com/#anchor and page#section, my #1 fan, ##, # alone, and the end-#';
     expect(extractHashtags(text)).toEqual([]);
+  });
+
+  it('ignores a # inside a link but keeps the tags around it', () => {
+    expect(extractHashtags('See https://example.com/?q=#photography and www.x.com/a=#b #art')).toEqual(['art']);
   });
 
 });
@@ -31,5 +35,19 @@ describe('snapTags', () => {
     const body = Array.from({ length: 12 }, (_, i) => `#tag${i}`).join(' ');
     expect(snapTags(body)).toHaveLength(10);
     expect(snapTags(body).slice(-1)).toEqual(['tag7']);
+  });
+});
+
+describe('editedSnapTags', () => {
+  it("swaps the old text's hashtags for the new text's, keeping other tags", () => {
+    expect(
+      editedSnapTags(['hive-178315', 'snaps', 'nature', 'mmw'], 'Trees #nature', 'Trees #art #Nature-walk')
+    ).toEqual(['hive-178315', 'snaps', 'mmw', 'art', 'nature-walk']);
+  });
+
+  it('never drops the base tags, and copes with missing or odd tags', () => {
+    expect(editedSnapTags(['hive-178315', 'snaps'], '#snaps', 'no tags now')).toEqual(['hive-178315', 'snaps']);
+    expect(editedSnapTags(undefined, '', '#art')).toEqual(['art']);
+    expect(editedSnapTags('snaps', '', '#Art #art')).toEqual(['art']);
   });
 });

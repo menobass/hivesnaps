@@ -33,6 +33,8 @@ export function useHashtagSnaps(hashtag: string | undefined): HashtagSnaps {
   // refresh since) is dropped.
   const requestRef = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
+  // The page whose load failed (undefined: the first), for retry.
+  const failedStartIdRef = useRef<number | undefined>(undefined);
 
   const load = useCallback(
     async (startId?: number) => {
@@ -57,6 +59,7 @@ export function useHashtagSnaps(hashtag: string | undefined): HashtagSnaps {
       } catch (err) {
         if (request !== requestRef.current) return;
         if (__DEV__) console.warn('[useHashtagSnaps] Failed to load', hashtag, err);
+        failedStartIdRef.current = startId;
         setError(`Couldn’t load #${hashtag} snaps.`);
         if (first) setSnaps([]);
       } finally {
@@ -82,10 +85,7 @@ export function useHashtagSnaps(hashtag: string | undefined): HashtagSnaps {
     void load(nextStartId);
   }, [loading, loadingMore, error, nextStartId, load]);
 
-  const retry = useCallback(
-    () => void (snaps.length > 0 && nextStartId !== null ? load(nextStartId) : load()),
-    [snaps.length, nextStartId, load]
-  );
+  const retry = useCallback(() => void load(failedStartIdRef.current), [load]);
 
   const updateSnap = useCallback((author: string, permlink: string, changes: Partial<HashtagSnap>) => {
     setSnaps(prev => prev.map(s => (s.author === author && s.permlink === permlink ? { ...s, ...changes } : s)));
