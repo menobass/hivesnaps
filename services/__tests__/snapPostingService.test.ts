@@ -1,4 +1,11 @@
+let mockPayout = 'split';
+jest.mock('../payoutSetting', (): object => ({ loadPayoutOption: async (): Promise<string> => mockPayout }));
+
 import { postSnapWithBeneficiaries } from '../snapPostingService';
+
+beforeEach((): void => {
+    mockPayout = 'split';
+});
 
 const key = {} as never;
 const base = {
@@ -74,4 +81,27 @@ it('uses the caller’s @snapie share when given', async () => {
         { account: 'alice', weight: 100 },
         { account: 'snapie', weight: 300 },
     ]);
+});
+
+it('follows the saved payout setting', async (): Promise<void> => {
+    mockPayout = 'burn';
+    let client = makeClient();
+    await postSnapWithBeneficiaries(client as never, base, key);
+    expect(client.broadcast.comment).not.toHaveBeenCalled();
+    expect(beneficiariesOf(client)).toEqual([{ account: 'null', weight: 10000 }]);
+
+    mockPayout = 'power_up';
+    client = makeClient();
+    await postSnapWithBeneficiaries(client as never, { ...base, hasAudio: true }, key);
+    const ops = client.broadcast.sendOperations.mock.calls[0][0];
+    expect(ops[0][0]).toBe('comment');
+    expect(ops[1][1]).toMatchObject({ percent_hbd: 0, author: 'me', permlink: 'p' });
+    expect(beneficiariesOf(client)).toEqual([{ account: 'snapie', weight: 1000 }]);
+});
+
+it('uses the payout given by the caller over the saved one', async (): Promise<void> => {
+    mockPayout = 'burn';
+    const client = makeClient();
+    await postSnapWithBeneficiaries(client as never, { ...base, payout: 'split' }, key);
+    expect(client.broadcast.comment).toHaveBeenCalled();
 });

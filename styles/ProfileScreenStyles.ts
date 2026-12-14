@@ -484,6 +484,21 @@ export const createProfileScreenStyles = (isDark: boolean) => {
     appLockText: { flex: 1 },
     appLockTitle: { fontSize: 15, fontWeight: '600', color: extendedColors.text },
     appLockHint: { fontSize: 13, marginTop: 2, color: extendedColors.textSecondary },
+    payoutSection: { width: '100%' },
+    // As wide as App lock's icon, so the two titles line up.
+    payoutIcon: { width: 12, alignItems: 'center', overflow: 'visible' },
+    payoutOptions: { flexDirection: 'row', gap: 8, paddingLeft: 22, paddingBottom: 8 },
+    payoutOption: {
+      flex: 1,
+      alignItems: 'center',
+      paddingVertical: 8,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: extendedColors.border,
+    },
+    payoutOptionSelected: { backgroundColor: extendedColors.button, borderColor: extendedColors.button },
+    payoutOptionText: { fontSize: 14, fontWeight: '600', color: extendedColors.text },
+    payoutOptionTextSelected: { color: extendedColors.buttonText },
     logoutSection: {
       width: '100%',
       marginTop: 20,
