@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getClient } from '../services/HiveClient';
-import { fetchReputation } from '../services/reputationService';
 import { avatarService } from '../services/AvatarService';
 import { useUserProfile } from '../store/context';
 import { vestsToHp } from '../utils/hiveCalculations';
 import { currentProfile, readProfileFields } from '../utils/profileMetadata';
+import { fetchReputation } from '../services/reputationService';
 
 // Profile data interface
 export interface ProfileData {
