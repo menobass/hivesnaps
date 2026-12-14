@@ -12,7 +12,7 @@ jest.mock('../../services/AvatarService', () => ({
     getCachedAvatarUrl: jest.fn(() => ''),
     getAvatarUrl: jest.fn().mockResolvedValue({ url: '' }),
   },
-  immediateAvatarUrl: (u: string) => `avatar:${u}`,
+  immediateAvatarUrl: (u: string): string => `avatar:${u}`,
 }));
 
 import React from 'react';
