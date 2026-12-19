@@ -4,7 +4,7 @@ HiveSnaps (Snapie) is the mobile app for short-form posts on the [Hive](https://
 
 Built with React Native, Expo and TypeScript for iOS and Android.
 
-![Version](https://img.shields.io/badge/version-1.4.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)
 ![Expo](https://img.shields.io/badge/Expo-54-black.svg)
 ![React Native](https://img.shields.io/badge/React%20Native-0.81-61dafb.svg)
 ![Hive](https://img.shields.io/badge/Blockchain-Hive-red.svg)
